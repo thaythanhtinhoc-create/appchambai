@@ -15,7 +15,6 @@
     canvas {
       touch-action: none;
     }
-    /* Thanh cuộn tinh gọn */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -37,7 +36,7 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- Custom Confirm Modal (thay cho confirm/alert) -->
+  <!-- Custom Confirm Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 space-y-4">
       <div class="flex items-start gap-3">
@@ -54,6 +53,73 @@
       <div class="flex items-center justify-end gap-2 pt-2">
         <button id="confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Hủy</button>
         <button id="confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Đổi tên Hồ sơ Giáo viên -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="teacher-modal-title" class="text-base font-bold text-slate-900">Thêm hồ sơ Giáo viên</h3>
+        <button id="teacher-modal-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <label for="teacher-modal-input" class="block text-xs font-semibold text-slate-600">Họ tên giáo viên</label>
+        <input id="teacher-modal-input" type="text" placeholder="VD: Cô Đoàn Thị Tuyết Phượng" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p class="text-[11px] text-slate-500">Mỗi giáo viên sẽ có bảng điểm tách biệt khi dùng chung 1 điện thoại/máy tính và ghi rõ tên khi gửi Google Sheets.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="teacher-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Hủy</button>
+        <button id="teacher-modal-save" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Lưu hồ sơ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Hướng dẫn & Mã Google Apps Script -->
+  <div id="sheets-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Thiết lập Google Sheets chung cho Tổ bộ môn (2 phút)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Chỉ cần Tổ trưởng thiết lập 1 lần, sau đó gửi Link cho các giáo viên khác dán vào app.</p>
+        </div>
+        <button id="sheets-guide-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700">
+        <ol class="space-y-2 list-decimal list-inside">
+          <li>Mở <b>Google Sheets</b> trên máy tính và tạo 1 bảng tính mới (ví dụ: <i>Bảng điểm Tổ Tin học</i>).</li>
+          <li>Trên thanh menu, chọn <b>Tiện ích mở rộng (Extensions)</b> &rarr; <b>Apps Script</b>.</li>
+          <li>Xóa toàn bộ đoạn mã mặc định trong cửa sổ Apps Script, bấm nút <b>Sao chép mã</b> bên dưới và dán vào, sau đó bấm biểu tượng <b>Lưu (Ctrl + S)</b>.</li>
+          <li>Bấm nút màu xanh <b>Triển khai (Deploy)</b> &rarr; <b>Tùy chọn triển khai mới (New deployment)</b>:
+            <ul class="list-disc list-inside ml-4 mt-1 text-xs text-slate-600 space-y-1">
+              <li>Biểu tượng bánh răng (Chọn loại): chọn <b>Ứng dụng web (Web app)</b>.</li>
+              <li>Thực thi dưới tên: chọn <b>Tôi (Me)</b>.</li>
+              <li>Ai có quyền truy cập: chọn <b>Bất kỳ ai (Anyone)</b> *(quan trọng)*.</li>
+              <li>Bấm <b>Triển khai</b> &rarr; Cấp quyền truy cập Google &rarr; Sao chép <b>URL ứng dụng web</b> (có đuôi <code class="px-1 py-0.5 bg-slate-100 rounded">/exec</code>) dán vào ứng dụng này.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Mã Google Apps Script (Code.gs – Tự tạo cột & chống ghi trùng)</span>
+            <button id="btn-copy-gas-code" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              Sao chép mã
+            </button>
+          </div>
+          <pre id="gas-code-block" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-64 leading-relaxed"></pre>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
+        <button id="sheets-guide-done" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">Đóng hướng dẫn</button>
       </div>
     </div>
   </div>
@@ -78,7 +144,6 @@
 
     <div class="relative flex-1 bg-black overflow-hidden flex items-center justify-center">
       <video id="camera-video" autoplay muted playsinline webkit-playsinline class="w-full h-full object-cover"></video>
-      <!-- Khung căn lề hỗ trợ chụp -->
       <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
         <div class="relative w-full max-w-lg aspect-[16/10] border-2 border-dashed border-emerald-400/90 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
           <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold shadow">
@@ -91,7 +156,6 @@
         </div>
       </div>
 
-      <!-- Gợi ý khi WebView chặn video -->
       <div id="camera-fallback-banner" class="hidden absolute bottom-4 inset-x-4 max-w-md mx-auto bg-slate-900/95 border border-amber-500/50 rounded-2xl p-3 text-center space-y-2">
         <p class="text-xs text-amber-200">Màn hình camera đang bị trình duyệt hạn chế? Bấm nút bên dưới để chụp bằng Camera gốc của máy.</p>
         <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
@@ -119,7 +183,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -130,14 +194,26 @@
         </div>
       </div>
 
-      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
-        <button data-tab="grade" type="button" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm">
+      <!-- Chọn nhanh Hồ sơ Giáo viên ngay trên Header -->
+      <div class="flex items-center gap-1.5 bg-indigo-50/80 border border-indigo-200/80 rounded-xl px-2.5 py-1.5 w-full sm:w-auto">
+        <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+        <span class="text-[11px] font-bold text-indigo-700 shrink-0">GV:</span>
+        <select id="header-teacher-select" class="flex-1 sm:max-w-[180px] bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer truncate"></select>
+        <button id="btn-header-add-teacher" type="button" title="Thêm hồ sơ giáo viên mới" class="w-6 h-6 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center text-sm font-bold transition shrink-0">
+          +
+        </button>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full lg:w-auto">
+        <button data-tab="grade" type="button" class="tab-btn flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm">
           Chấm bài
         </button>
-        <button data-tab="config" type="button" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+        <button data-tab="config" type="button" class="tab-btn flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
           Đáp án & Cấu hình
         </button>
-        <button data-tab="scores" type="button" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+        <button data-tab="scores" type="button" class="tab-btn flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
           Bảng điểm
           <span id="badge-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700">0</span>
         </button>
@@ -177,7 +253,13 @@
           </button>
         </div>
 
-        <p class="text-xs text-slate-400 hidden md:block">Mẹo: Kéo-thả ảnh hoặc nhấn <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">Ctrl + V</kbd> để dán ảnh phiếu.</p>
+        <div class="flex items-center gap-2">
+          <span id="grade-sheets-indicator" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Tự gửi Google Sheets
+          </span>
+          <p class="text-xs text-slate-400 hidden xl:block">Mẹo: Kéo-thả ảnh hoặc nhấn <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">Ctrl + V</kbd></p>
+        </div>
       </div>
 
       <!-- Empty State -->
@@ -198,9 +280,9 @@
 
         <!-- 1. Tổng hợp điểm & Lưu bài -->
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h2 class="text-base font-bold text-slate-900">1. Tổng hợp điểm & Lưu bài</h2>
-            <span class="text-xs font-semibold text-slate-400">Thang 10,0</span>
+            <span id="active-teacher-pill" class="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold truncate max-w-[160px]">GV mặc định</span>
           </div>
 
           <!-- Big Score Boxes -->
@@ -282,7 +364,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
-            Lưu vào Bảng điểm
+            <span id="btn-save-grade-label">Lưu vào Bảng điểm</span>
           </button>
         </div>
 
@@ -368,7 +450,7 @@
           </div>
         </div>
 
-        <!-- 4. Ảnh gốc & 8 điểm định vị (hiển thị nhỏ gọn + nén dung lượng ảnh) -->
+        <!-- 4. Ảnh gốc & 8 điểm định vị -->
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -410,6 +492,75 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Left Config Column -->
         <div class="lg:col-span-4 space-y-5">
+
+          <!-- Hồ sơ Giáo viên (Dùng chung 1 máy) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Hồ sơ Giáo viên</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Chuyển nhanh tên giáo viên khi nhiều thầy cô dùng chung 1 máy.</p>
+              </div>
+              <button id="btn-cfg-rename-teacher" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition shrink-0">
+                Đổi tên
+              </button>
+            </div>
+
+            <div id="cfg-teacher-pills" class="flex flex-wrap gap-1.5"></div>
+
+            <div class="flex items-center gap-1.5 pt-1">
+              <input id="cfg-new-teacher-input" type="text" placeholder="Nhập tên GV mới..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="btn-cfg-add-teacher" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
+                + Thêm
+              </button>
+              <button id="btn-cfg-delete-teacher" type="button" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition shrink-0" title="Xóa hồ sơ giáo viên đang chọn">
+                Xóa
+              </button>
+            </div>
+          </div>
+
+          <!-- Đồng bộ Google Sheets chung của Tổ bộ môn -->
+          <div class="bg-white rounded-2xl border border-emerald-200/80 p-5 shadow-sm space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  Google Sheets Tổ bộ môn
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Tự động gửi điểm của mọi giáo viên về 1 bảng tính Google Sheets chung.</p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div>
+                <label for="cfg-sheets-url" class="block text-xs font-semibold text-slate-600 mb-1">Link Apps Script Web App (.../exec)</label>
+                <input id="cfg-sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <div>
+                <label for="cfg-sheets-tabname" class="block text-xs font-semibold text-slate-600 mb-1">Tên trang tính (Sheet)</label>
+                <input id="cfg-sheets-tabname" type="text" placeholder="BangDiem_OMR" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70 cursor-pointer select-none">
+                <input id="cfg-sheets-autosync" type="checkbox" class="w-4 h-4 rounded accent-emerald-600" />
+                <span class="text-xs font-semibold text-emerald-900">Tự động gửi ngay khi bấm "Lưu vào Bảng điểm"</span>
+              </label>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-test-sheets" type="button" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  Kiểm tra kết nối
+                </button>
+                <button id="btn-open-sheets-guide" type="button" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  Lấy mã & Hướng dẫn
+                </button>
+              </div>
+
+              <div id="cfg-sheets-status" class="text-[11px] font-medium text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                Chưa liên kết Google Sheets (chỉ lưu nội bộ trên máy).
+              </div>
+            </div>
+          </div>
+
           <!-- Exam Info Card -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
             <h2 class="text-base font-bold text-slate-900">Thông tin bài kiểm tra</h2>
@@ -499,13 +650,13 @@
               <input type="radio" name="p2-mode" value="linear" class="mt-0.5 accent-indigo-600" checked />
               <div>
                 <div class="text-xs font-bold text-slate-800">Cộng đều 0,25đ / ý đúng (Theo phiếu)</div>
-                <div class="text-[11px] text-slate-500">16 ý × 0,25đ = 4,0 điểm tối đa.</div>
+                <div class="text-[11px] text-slate-500">16 ý &times; 0,25đ = 4,0 điểm tối đa.</div>
               </div>
             </label>
             <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
               <input type="radio" name="p2-mode" value="progressive" class="mt-0.5 accent-indigo-600" />
               <div>
-                <div class="text-xs font-bold text-slate-800">Lũy tiến chuẩn Bộ GD&ĐT</div>
+                <div class="text-xs font-bold text-slate-800">Lũy tiến chuẩn Bộ GD&amp;ĐT</div>
                 <div class="text-[11px] text-slate-500">Đúng 1 ý: 0,1đ • 2 ý: 0,25đ • 3 ý: 0,5đ • 4 ý: 1,0đ.</div>
               </div>
             </label>
@@ -514,11 +665,10 @@
           <!-- Import / Export Answer Keys Card -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Nạp đáp án Đề 1 / Đề 2</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Chọn Đề 1 hoặc Đề 2 để nạp đáp án từ file (.csv/.json) hoặc dán trực tiếp.</p>
+              <h2 class="text-base font-bold text-slate-900">Nạp đáp án & Chia sẻ cấu hình tổ</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Chọn Đề 1 / Đề 2 để nạp đáp án, hoặc sao lưu gói <b>.json</b> (gồm Đáp án + Link Google Sheets) gửi qua Zalo cho cả tổ.</p>
             </div>
 
-            <!-- Chọn đích nạp đáp án: Đề 1 hoặc Đề 2 -->
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nạp đáp án cho:</label>
               <div class="grid grid-cols-2 gap-2">
@@ -538,9 +688,9 @@
                 <input id="file-import-keys" type="file" accept=".csv,.txt,.json" class="hidden" />
               </label>
               <button id="btn-download-key-template" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                Tải file mẫu (.csv)
+                File mẫu (.csv)
               </button>
-              <button id="btn-export-keys-json" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Sao lưu toàn bộ mã đề ra file JSON">
+              <button id="btn-export-keys-json" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Sao lưu toàn bộ mã đề + Link Google Sheets ra file JSON">
                 Sao lưu (.json)
               </button>
             </div>
@@ -627,8 +777,9 @@
       <!-- Table Card -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-base font-bold text-slate-900">Danh sách kết quả</h2>
+            <select id="filter-teacher" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 text-xs font-bold text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
             <select id="filter-grade" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="ALL">Tất cả Khối</option>
               <option value="Khối 6">Khối 6</option>
@@ -640,13 +791,17 @@
               <option value="ALL">Tất cả Lớp</option>
             </select>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sync-all-sheets" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+              <span id="btn-sync-all-label">Gửi Google Sheets</span>
+            </button>
             <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               Xuất Excel (.csv)
             </button>
             <button id="btn-clear-all" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
-              Xóa toàn bộ
+              Xóa danh sách lọc
             </button>
           </div>
         </div>
@@ -654,17 +809,18 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-4">STT</th>
-                <th class="py-3 px-4">Học sinh</th>
-                <th class="py-3 px-4 text-center">Tên Khối</th>
-                <th class="py-3 px-4 text-center">Tên Lớp</th>
-                <th class="py-3 px-4 text-center">Đề</th>
-                <th class="py-3 px-4 text-center">Phần I</th>
-                <th class="py-3 px-4 text-center">Phần II</th>
-                <th class="py-3 px-4 text-center">Tự luận</th>
-                <th class="py-3 px-4 text-center">Tổng điểm</th>
-                <th class="py-3 px-4">Chi tiết</th>
-                <th class="py-3 px-4 text-right">Thao tác</th>
+                <th class="py-3 px-3.5">STT</th>
+                <th class="py-3 px-3.5">Học sinh</th>
+                <th class="py-3 px-3.5">Giáo viên</th>
+                <th class="py-3 px-3 text-center">Khối</th>
+                <th class="py-3 px-3 text-center">Lớp</th>
+                <th class="py-3 px-3 text-center">Đề</th>
+                <th class="py-3 px-3 text-center">P.I</th>
+                <th class="py-3 px-3 text-center">P.II</th>
+                <th class="py-3 px-3 text-center">TL</th>
+                <th class="py-3 px-3 text-center">Tổng</th>
+                <th class="py-3 px-3 text-center">Sheets</th>
+                <th class="py-3 px-3.5 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody id="scores-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -692,28 +848,24 @@
     const PART2_OPTS = ['Đ', 'S'];
     const PART2_LABELS = ['a', 'b', 'c', 'd'];
 
-    // Kích thước ảnh kéo phẳng chuẩn (tỷ lệ tương ứng với mẫu phiếu 8 điểm định vị)
     const WARP_P1_W = 1000;
     const WARP_P1_H = 260;
     const WARP_P2_W = 1000;
     const WARP_P2_H = 310;
 
-    // Tọa độ chuẩn các ô tròn Phần I (tính theo tỷ lệ 0..1 trên khung WARP_P1_W x WARP_P1_H)
-    // 3 hộp ngang (Câu 1-4, 5-8, 9-12), mỗi hộp 4 cột A,B,C,D và 4 hàng
     const P1_BOX_COLS = [
-      [0.132, 0.181, 0.230, 0.279], // Hộp 1: Câu 1..4
-      [0.464, 0.513, 0.562, 0.611], // Hộp 2: Câu 5..8
-      [0.796, 0.845, 0.894, 0.943]  // Hộp 3: Câu 9..12
+      [0.132, 0.181, 0.230, 0.279],
+      [0.464, 0.513, 0.562, 0.611],
+      [0.796, 0.845, 0.894, 0.943]
     ];
     const P1_ROWS = [0.275, 0.475, 0.675, 0.875];
     const P1_RADIUS = 13;
 
-    // Tọa độ chuẩn các ô tròn Phần II (4 hộp Câu 13..16, mỗi hộp 2 cột Đúng/Sai và 4 hàng a..d)
     const P2_BOX_COLS = [
-      [0.105, 0.175], // Câu 13
-      [0.356, 0.426], // Câu 14
-      [0.606, 0.676], // Câu 15
-      [0.856, 0.926]  // Câu 16
+      [0.105, 0.175],
+      [0.356, 0.426],
+      [0.606, 0.676],
+      [0.856, 0.926]
     ];
     const P2_ROWS = [0.435, 0.595, 0.755, 0.915];
     const P2_RADIUS = 13;
@@ -737,12 +889,20 @@
     const GRADE_LEVEL_OPTIONS = [6, 7, 8, 9];
     const CLASS_NUMBERS = Array.from({ length: 11 }, (_, i) => i + 1);
 
+    const DEFAULT_TEACHERS = [
+      { id: 'gv_default', name: 'Giáo viên mặc định' }
+    ];
+
     const DEFAULT_CONFIG = {
       examName: 'KTGK1',
       gradeLevel: 6,
       className: '6/1',
       p2Mode: 'linear',
       activeCode: 'Đề 1',
+      activeTeacherId: 'gv_default',
+      sheetsUrl: '',
+      sheetsTabName: 'BangDiem_OMR',
+      autoSyncSheets: true,
       examCodes: [
         {
           code: 'Đề 1',
@@ -765,6 +925,95 @@
       fillThresh: 32
     };
 
+    const GOOGLE_APPS_SCRIPT_CODE = [
+      'function doGet(e) {',
+      '  return ContentService.createTextOutput(',
+      '    JSON.stringify({ status: "ok", message: "OMR Pro Google Sheets Webhook dang hoat dong!" })',
+      '  ).setMimeType(ContentService.MimeType.JSON);',
+      '}',
+      '',
+      'function doPost(e) {',
+      '  var lock = LockService.getScriptLock();',
+      '  try {',
+      '    lock.tryLock(15000);',
+      '    var payload = JSON.parse(e.postData.contents);',
+      '    var ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '    var sheetName = (payload.sheetName || "BangDiem_OMR").trim();',
+      '    var sheet = ss.getSheetByName(sheetName);',
+      '',
+      '    if (!sheet) {',
+      '      sheet = ss.insertSheet(sheetName);',
+      '      sheet.appendRow([',
+      '        "Mã bản ghi", "Thời gian gửi", "Giáo viên", "Bài kiểm tra",',
+      '        "Tên Khối", "Tên Lớp", "Đề", "Họ tên / SBD",',
+      '        "Điểm Phần I", "Điểm Phần II", "Điểm Tự luận", "Tổng điểm",',
+      '        "Đúng P.I", "Đúng P.II", "Thời gian chấm"',
+      '      ]);',
+      '      sheet.getRange(1, 1, 1, 15).setFontWeight("bold").setBackground("#e0e7ff");',
+      '      sheet.setFrozenRows(1);',
+      '    }',
+      '',
+      '    if (payload.action === "ping") {',
+      '      return ContentService.createTextOutput(JSON.stringify({',
+      '        status: "ok",',
+      '        message: "Kết nối thành công tới bảng tính: " + ss.getName() + " (Sheet: " + sheetName + ")"',
+      '      })).setMimeType(ContentService.MimeType.JSON);',
+      '    }',
+      '',
+      '    var records = payload.records || [];',
+      '    var lastRow = sheet.getLastRow();',
+      '    var existingIds = {};',
+      '    if (lastRow > 1) {',
+      '      var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();',
+      '      for (var i = 0; i < ids.length; i++) {',
+      '        if (ids[i][0]) existingIds[String(ids[i][0])] = true;',
+      '      }',
+      '    }',
+      '',
+      '    var nowStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");',
+      '    var rowsToAdd = [];',
+      '    for (var j = 0; j < records.length; j++) {',
+      '      var r = records[j];',
+      '      if (r.id && existingIds[String(r.id)]) continue;',
+      '      rowsToAdd.push([',
+      '        r.id || "",',
+      '        nowStr,',
+      '        r.teacherName || "",',
+      '        r.examName || "",',
+      '        r.gradeName || "",',
+      '        r.className || "",',
+      '        r.examCode || "",',
+      '        r.studentName || "",',
+      '        Number(r.p1Score || 0),',
+      '        Number(r.p2Score || 0),',
+      '        Number(r.p3Score || 0),',
+      '        Number(r.total || 0),',
+      '        (r.p1Correct || 0) + "/12",',
+      '        (r.p2CorrectItems || 0) + "/16",',
+      '        r.timestamp || ""',
+      '      ]);',
+      '    }',
+      '',
+      '    if (rowsToAdd.length > 0) {',
+      '      sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAdd.length, 15).setValues(rowsToAdd);',
+      '    }',
+      '',
+      '    return ContentService.createTextOutput(JSON.stringify({',
+      '      status: "ok",',
+      '      added: rowsToAdd.length,',
+      '      skipped: records.length - rowsToAdd.length',
+      '    })).setMimeType(ContentService.MimeType.JSON);',
+      '  } catch (err) {',
+      '    return ContentService.createTextOutput(JSON.stringify({',
+      '      status: "error",',
+      '      message: err.toString()',
+      '    })).setMimeType(ContentService.MimeType.JSON);',
+      '  } finally {',
+      '    try { lock.releaseLock(); } catch (ex) {}',
+      '  }',
+      '}'
+    ].join('\n');
+
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -782,54 +1031,87 @@
       }
     }
 
-    let appConfig = loadJSON('omr_config_v1', DEFAULT_CONFIG);
-    // Chuẩn hóa dữ liệu Đề 1 & Đề 2
+    let appConfig = { ...structuredClone(DEFAULT_CONFIG), ...loadJSON('omr_config_v1', DEFAULT_CONFIG) };
+    let teacherProfiles = loadJSON('omr_teachers_v1', DEFAULT_TEACHERS);
+    if (!Array.isArray(teacherProfiles) || teacherProfiles.length === 0) {
+      teacherProfiles = structuredClone(DEFAULT_TEACHERS);
+      saveJSON('omr_teachers_v1', teacherProfiles);
+    }
+    if (!teacherProfiles.some(t => t.id === appConfig.activeTeacherId)) {
+      appConfig.activeTeacherId = teacherProfiles[0].id;
+    }
+
     if (!Array.isArray(appConfig.examCodes) || appConfig.examCodes.length === 0) {
       appConfig.examCodes = structuredClone(DEFAULT_CONFIG.examCodes);
       appConfig.activeCode = 'Đề 1';
-      saveJSON('omr_config_v1', appConfig);
     } else if (appConfig.examCodes.length === 1 && appConfig.examCodes[0].code === '101') {
       appConfig.examCodes = [
         { code: 'Đề 1', keyP1: appConfig.examCodes[0].keyP1, keyP2: appConfig.examCodes[0].keyP2 },
         { code: 'Đề 2', keyP1: [...DEFAULT_KEY_P1_DE2], keyP2: structuredClone(DEFAULT_KEY_P2_DE2) }
       ];
       appConfig.activeCode = 'Đề 1';
-      saveJSON('omr_config_v1', appConfig);
     }
 
-    // Chuẩn hóa Tên bài kiểm tra, Khối và Lớp
-    if (!EXAM_NAME_OPTIONS.includes(appConfig.examName)) {
-      appConfig.examName = 'KTGK1';
-    }
-    if (!GRADE_LEVEL_OPTIONS.includes(Number(appConfig.gradeLevel))) {
-      appConfig.gradeLevel = 6;
-    } else {
-      appConfig.gradeLevel = Number(appConfig.gradeLevel);
-    }
+    if (!EXAM_NAME_OPTIONS.includes(appConfig.examName)) appConfig.examName = 'KTGK1';
+    if (!GRADE_LEVEL_OPTIONS.includes(Number(appConfig.gradeLevel))) appConfig.gradeLevel = 6;
+    else appConfig.gradeLevel = Number(appConfig.gradeLevel);
     const validClassNames = CLASS_NUMBERS.map(n => `${appConfig.gradeLevel}/${n}`);
-    if (!validClassNames.includes(appConfig.className)) {
-      appConfig.className = validClassNames[0];
-    }
+    if (!validClassNames.includes(appConfig.className)) appConfig.className = validClassNames[0];
+    if (typeof appConfig.sheetsUrl !== 'string') appConfig.sheetsUrl = '';
+    if (typeof appConfig.sheetsTabName !== 'string' || !appConfig.sheetsTabName.trim()) appConfig.sheetsTabName = 'BangDiem_OMR';
+    if (typeof appConfig.autoSyncSheets !== 'boolean') appConfig.autoSyncSheets = true;
+    saveJSON('omr_config_v1', appConfig);
 
     let calib = { ...DEFAULT_CALIB, ...loadJSON('omr_calib_v1', DEFAULT_CALIB) };
     let gradesList = loadJSON('omr_grades_v1', []);
+    // Chuẩn hóa dữ liệu cũ để tương thích hồ sơ GV & Google Sheets
+    let migratedGrades = false;
+    gradesList.forEach(g => {
+      if (!g.teacherId) {
+        g.teacherId = teacherProfiles[0].id;
+        g.teacherName = teacherProfiles[0].name;
+        migratedGrades = true;
+      }
+      if (!g.examName) {
+        g.examName = appConfig.examName;
+        migratedGrades = true;
+      }
+      if (typeof g.synced !== 'boolean') {
+        g.synced = false;
+        migratedGrades = true;
+      }
+    });
+    if (migratedGrades) saveJSON('omr_grades_v1', gradesList);
+
     let studentRoster = loadJSON('omr_students_v1', []);
 
-    // Trạng thái ảnh và chấm bài hiện tại
+    // Trạng thái chấm bài hiện tại
     let sourceImg = null;
     let isSourceZoomed = false;
-    let cornersP1 = []; // [TL, TR, BR, BL] theo tọa độ ảnh gốc
-    let cornersP2 = []; // [TL, TR, BR, BL] theo tọa độ ảnh gốc
-    let detectedP1 = Array(12).fill(null); // 'A'|'B'|'C'|'D'|'MULTI'|null
-    let detectedP2 = Array.from({ length: 4 }, () => Array(4).fill(null)); // 'Đ'|'S'|'MULTI'|null
+    let cornersP1 = [];
+    let cornersP2 = [];
+    let detectedP1 = Array(12).fill(null);
+    let detectedP2 = Array.from({ length: 4 }, () => Array(4).fill(null));
     let essayScore = 0;
 
-    let draggingCorner = null; // { part: 1|2, idx: 0..3 }
+    let draggingCorner = null;
     let cameraStream = null;
     let cameraCheckTimer = null;
     let lastDebugCandidates = [];
     let showDebugCandidates = false;
     let importTargetCode = 'Đề 1';
+    let teacherModalMode = 'add'; // 'add' | 'rename'
+    let selectedTeacherFilter = appConfig.activeTeacherId;
+    let isSyncingSheets = false;
+
+    function getActiveTeacher() {
+      let found = teacherProfiles.find(t => t.id === appConfig.activeTeacherId);
+      if (!found) {
+        found = teacherProfiles[0];
+        appConfig.activeTeacherId = found.id;
+      }
+      return found;
+    }
 
     function getActiveExam() {
       let found = appConfig.examCodes.find(e => e.code === appConfig.activeCode);
@@ -850,7 +1132,7 @@
     }
 
     /*************************************************************************
-     * 2. TIỆN ÍCH GIAO DIỆN: TOAST & MODAL XÁC NHẬN
+     * 2. TIỆN ÍCH GIAO DIỆN: TOAST & MODAL
      *************************************************************************/
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -867,7 +1149,7 @@
       setTimeout(() => {
         el.classList.add('opacity-0', 'translate-x-4');
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3400);
     }
 
     function showConfirmModal(title, message, onConfirm) {
@@ -887,6 +1169,306 @@
         close();
         onConfirm();
       };
+    }
+
+    /*************************************************************************
+     * 2B. QUẢN LÝ HỒ SƠ GIÁO VIÊN (KHI DÙNG CHUNG 1 MÁY)
+     *************************************************************************/
+    function switchActiveTeacher(teacherId, notify = true) {
+      const target = teacherProfiles.find(t => t.id === teacherId);
+      if (!target) return;
+      appConfig.activeTeacherId = target.id;
+      selectedTeacherFilter = target.id;
+      saveJSON('omr_config_v1', appConfig);
+      renderTeacherUI();
+      renderStudentRosterPicker();
+      renderScoresTab();
+      if (notify) showToast(`Đang chấm theo hồ sơ: ${target.name}`, 'info');
+    }
+
+    function addTeacherProfile(name) {
+      const trimmed = String(name || '').trim();
+      if (!trimmed) {
+        showToast('Vui lòng nhập họ tên giáo viên.', 'warning');
+        return false;
+      }
+      const dup = teacherProfiles.find(t => t.name.toLowerCase() === trimmed.toLowerCase());
+      if (dup) {
+        switchActiveTeacher(dup.id, false);
+        showToast(`Đã chuyển sang hồ sơ sẵn có "${dup.name}".`, 'info');
+        return true;
+      }
+      const newProfile = {
+        id: 'gv_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        name: trimmed
+      };
+      teacherProfiles.push(newProfile);
+      saveJSON('omr_teachers_v1', teacherProfiles);
+      switchActiveTeacher(newProfile.id, false);
+      showToast(`Đã tạo hồ sơ giáo viên "${trimmed}"!`, 'success');
+      return true;
+    }
+
+    function renameActiveTeacher(newName) {
+      const trimmed = String(newName || '').trim();
+      if (!trimmed) {
+        showToast('Tên giáo viên không được để trống.', 'warning');
+        return false;
+      }
+      const active = getActiveTeacher();
+      active.name = trimmed;
+      gradesList.forEach(g => {
+        if (g.teacherId === active.id) g.teacherName = trimmed;
+      });
+      saveJSON('omr_teachers_v1', teacherProfiles);
+      saveJSON('omr_grades_v1', gradesList);
+      renderTeacherUI();
+      renderScoresTab();
+      showToast(`Đã đổi tên hồ sơ thành "${trimmed}".`, 'success');
+      return true;
+    }
+
+    function openTeacherModal(mode = 'add') {
+      teacherModalMode = mode;
+      const modal = document.getElementById('teacher-modal');
+      const title = document.getElementById('teacher-modal-title');
+      const input = document.getElementById('teacher-modal-input');
+      if (mode === 'rename') {
+        const active = getActiveTeacher();
+        title.textContent = 'Đổi tên hồ sơ Giáo viên';
+        input.value = active.name;
+      } else {
+        title.textContent = 'Thêm hồ sơ Giáo viên mới';
+        input.value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeTeacherModal() {
+      const modal = document.getElementById('teacher-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderTeacherUI() {
+      const active = getActiveTeacher();
+
+      // Header select
+      const headerSel = document.getElementById('header-teacher-select');
+      if (headerSel) {
+        headerSel.innerHTML = '';
+        teacherProfiles.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.name;
+          if (t.id === active.id) opt.selected = true;
+          headerSel.appendChild(opt);
+        });
+      }
+
+      // Badge trên thẻ chấm điểm
+      const pill = document.getElementById('active-teacher-pill');
+      if (pill) pill.textContent = `GV: ${active.name}`;
+
+      // Danh sách nút chọn hồ sơ ở Tab Cấu hình
+      const cfgPills = document.getElementById('cfg-teacher-pills');
+      if (cfgPills) {
+        cfgPills.innerHTML = '';
+        teacherProfiles.forEach(t => {
+          const isAct = t.id === active.id;
+          const cnt = gradesList.filter(g => g.teacherId === t.id).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+            isAct
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+          }`;
+          btn.innerHTML = `<span>${escapeHTML(t.name)}</span><span class="px-1.5 py-0.5 rounded-full text-[10px] ${isAct ? 'bg-indigo-500 text-white' : 'bg-white text-slate-600'}">${cnt}</span>`;
+          btn.onclick = () => switchActiveTeacher(t.id);
+          cfgPills.appendChild(btn);
+        });
+      }
+
+      // Bộ lọc Giáo viên ở Tab Bảng điểm
+      const filterSel = document.getElementById('filter-teacher');
+      if (filterSel) {
+        filterSel.innerHTML = '';
+        const optAll = document.createElement('option');
+        optAll.value = 'ALL';
+        optAll.textContent = `Tất cả GV (${gradesList.length})`;
+        filterSel.appendChild(optAll);
+
+        teacherProfiles.forEach(t => {
+          const cnt = gradesList.filter(g => g.teacherId === t.id).length;
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = `${t.name}${t.id === active.id ? ' (Đang chọn)' : ''} (${cnt})`;
+          filterSel.appendChild(opt);
+        });
+
+        if (selectedTeacherFilter !== 'ALL' && !teacherProfiles.some(t => t.id === selectedTeacherFilter)) {
+          selectedTeacherFilter = active.id;
+        }
+        filterSel.value = selectedTeacherFilter;
+      }
+    }
+
+    /*************************************************************************
+     * 2C. ĐỒNG BỘ GOOGLE SHEETS CHUNG CỦA TỔ BỘ MÔN
+     *************************************************************************/
+    function isValidSheetsUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(String(url || '').trim());
+    }
+
+    async function postToGoogleSheets(payload) {
+      const url = String(appConfig.sheetsUrl || '').trim();
+      if (!url) throw new Error('Chưa nhập Link Google Apps Script Web App.');
+      if (!isValidSheetsUrl(url)) {
+        throw new Error('Link chưa đúng định dạng Google Apps Script (phải bắt đầu bằng https://script.google.com/macros/s/... và kết thúc bằng /exec).');
+      }
+
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        throw new Error(`Lỗi máy chủ Google (${resp.status}).`);
+      }
+
+      const text = await resp.text();
+      try {
+        const json = JSON.parse(text);
+        if (json.status === 'error') throw new Error(json.message || 'Lỗi xử lý trên Apps Script.');
+        return json;
+      } catch (err) {
+        if (text.includes('accounts.google.com') || text.includes('Sign in')) {
+          throw new Error('Apps Script chưa bật quyền "Bất kỳ ai (Anyone)". Vui lòng triển khai lại.');
+        }
+        throw err;
+      }
+    }
+
+    async function syncRecordsToSheets(records, silentIfEmpty = false) {
+      if (!records || records.length === 0) {
+        if (!silentIfEmpty) showToast('Tất cả các bài trong danh sách đã được gửi lên Google Sheets.', 'info');
+        return false;
+      }
+      if (!appConfig.sheetsUrl.trim()) {
+        if (!silentIfEmpty) showToast('Vui lòng dán Link Google Sheets ở tab "Đáp án & Cấu hình" trước.', 'warning');
+        return false;
+      }
+      if (isSyncingSheets) return false;
+
+      isSyncingSheets = true;
+      updateSheetsUIState();
+
+      try {
+        const res = await postToGoogleSheets({
+          action: 'append',
+          sheetName: appConfig.sheetsTabName.trim() || 'BangDiem_OMR',
+          records
+        });
+
+        const syncedIds = new Set(records.map(r => r.id));
+        gradesList.forEach(g => {
+          if (syncedIds.has(g.id)) g.synced = true;
+        });
+        saveJSON('omr_grades_v1', gradesList);
+
+        const added = typeof res.added === 'number' ? res.added : records.length;
+        const skipped = typeof res.skipped === 'number' ? res.skipped : 0;
+        if (skipped > 0 && added === 0) {
+          showToast(`Các bài này đã có sẵn trên Google Sheets (${skipped} bài).`, 'info');
+        } else {
+          showToast(`Đã gửi thành công ${added} bài lên Google Sheets tổ bộ môn!`, 'success');
+        }
+        return true;
+      } catch (err) {
+        showToast(`Chưa gửi được Google Sheets: ${err.message}`, 'warning');
+        return false;
+      } finally {
+        isSyncingSheets = false;
+        updateSheetsUIState();
+        renderScoresTab();
+      }
+    }
+
+    async function testGoogleSheetsConnection() {
+      const urlInput = document.getElementById('cfg-sheets-url');
+      const tabInput = document.getElementById('cfg-sheets-tabname');
+      appConfig.sheetsUrl = urlInput.value.trim();
+      appConfig.sheetsTabName = tabInput.value.trim() || 'BangDiem_OMR';
+      saveJSON('omr_config_v1', appConfig);
+      updateSheetsUIState();
+
+      const btn = document.getElementById('btn-test-sheets');
+      const statusBox = document.getElementById('cfg-sheets-status');
+      btn.disabled = true;
+      btn.textContent = 'Đang kiểm tra...';
+      statusBox.textContent = 'Đang gửi tín hiệu kiểm tra tới Google Sheets...';
+      statusBox.className = 'text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2';
+
+      try {
+        const res = await postToGoogleSheets({
+          action: 'ping',
+          sheetName: appConfig.sheetsTabName
+        });
+        statusBox.textContent = res.message || 'Kết nối Google Sheets thành công!';
+        statusBox.className = 'text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+        showToast('Kết nối Google Sheets thành công!', 'success');
+      } catch (err) {
+        statusBox.textContent = `Lỗi kết nối: ${err.message}`;
+        statusBox.className = 'text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2';
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kiểm tra kết nối';
+      }
+    }
+
+    function updateSheetsUIState() {
+      const configured = isValidSheetsUrl(appConfig.sheetsUrl);
+      const autoOn = configured && appConfig.autoSyncSheets;
+
+      const indicator = document.getElementById('grade-sheets-indicator');
+      if (indicator) indicator.classList.toggle('hidden', !autoOn);
+
+      const saveLbl = document.getElementById('btn-save-grade-label');
+      if (saveLbl) {
+        saveLbl.textContent = autoOn ? 'Lưu & Gửi Google Sheets' : 'Lưu vào Bảng điểm';
+      }
+
+      const unsyncedAll = gradesList.filter(g => !g.synced).length;
+      const statusBox = document.getElementById('cfg-sheets-status');
+      if (statusBox && !statusBox.textContent.startsWith('Lỗi kết nối:') && !statusBox.textContent.startsWith('Kết nối thành công')) {
+        if (configured) {
+          statusBox.textContent = `Đã cấu hình Sheet "${appConfig.sheetsTabName}" • ${unsyncedAll > 0 ? `Còn ${unsyncedAll} bài chờ gửi.` : 'Tất cả bài đã đồng bộ.'}`;
+          statusBox.className = 'text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+        } else {
+          statusBox.textContent = 'Chưa liên kết Google Sheets (chỉ lưu nội bộ trên máy).';
+          statusBox.className = 'text-[11px] font-medium text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2';
+        }
+      }
+
+      const filtered = getFilteredGrades();
+      const pendingFiltered = filtered.filter(g => !g.synced).length;
+      const syncBtn = document.getElementById('btn-sync-all-sheets');
+      const syncLbl = document.getElementById('btn-sync-all-label');
+      if (syncBtn && syncLbl) {
+        syncBtn.disabled = isSyncingSheets;
+        if (isSyncingSheets) {
+          syncLbl.textContent = 'Đang gửi...';
+        } else if (pendingFiltered > 0) {
+          syncLbl.textContent = `Gửi Google Sheets (${pendingFiltered})`;
+        } else {
+          syncLbl.textContent = 'Gửi Google Sheets';
+        }
+      }
     }
 
     /*************************************************************************
@@ -911,7 +1493,6 @@
       const origW = img.naturalWidth || img.width;
       const origH = img.naturalHeight || img.height;
 
-      // Scale ảnh về độ phân giải ~1100px để giữ sắc nét ô vuông nhỏ
       const maxDim = 1100;
       const scale = Math.min(1, maxDim / Math.max(origW, origH));
       const w = Math.max(100, Math.round(origW * scale));
@@ -924,7 +1505,6 @@
       ctx.drawImage(img, 0, 0, w, h);
       const data = ctx.getImageData(0, 0, w, h).data;
 
-      // 1. Grayscale & Integral Image cho Adaptive Thresholding
       const gray = new Uint8Array(w * h);
       const integral = new Float64Array((w + 1) * (h + 1));
       for (let y = 0; y < h; y++) {
@@ -938,7 +1518,6 @@
         }
       }
 
-      // 2. Nhị phân hóa thích nghi (chống bóng đổ)
       const bin = new Uint8Array(w * h);
       const winR = Math.max(12, Math.round(Math.min(w, h) * 0.03));
       const bias = 18;
@@ -959,7 +1538,6 @@
         }
       }
 
-      // 3. Connected Components (BFS) tìm các ứng viên ô vuông đen đặc
       const visited = new Uint8Array(w * h);
       const minSide = Math.max(6, Math.round(w * 0.008));
       const maxSide = Math.round(w * 0.055);
@@ -991,7 +1569,6 @@
             if (cy < minY) minY = cy;
             if (cy > maxY) maxY = cy;
 
-            // 4-neighbors
             if (cx > 0) {
               const n = cur - 1;
               if (bin[n] === 1 && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
@@ -1020,7 +1597,6 @@
           const fillRatio = count / (bw * bh);
           if (fillRatio < 0.72) continue;
 
-          // Kiểm tra 4 góc (Corner Fill Check) để loại ô tròn đã tô đen
           const cSize = Math.max(2, Math.floor(Math.min(bw, bh) * 0.25));
           const cornerFill = (sx, sy) => {
             let d = 0, tot = 0;
@@ -1041,7 +1617,6 @@
           const avgCorner = (cf1 + cf2 + cf3 + cf4) / 4;
           if (avgCorner < 0.58) continue;
 
-          // Kiểm tra viền trắng bao quanh (Margin Check)
           const pad = Math.max(2, Math.round(Math.min(bw, bh) * 0.25));
           let borderDark = 0, borderTot = 0;
           for (let yy = Math.max(0, minY - pad); yy <= Math.min(h - 1, maxY + pad); yy++) {
@@ -1072,8 +1647,6 @@
         return { found: candidates.length, ok: false };
       }
 
-      // 4. Tìm các hình chữ nhật hợp lệ (Independent Rectangle Matching)
-      // Nhóm ứng viên thành các cặp ngang (left, right)
       const hPairs = [];
       for (let i = 0; i < candidates.length; i++) {
         for (let j = i + 1; j < candidates.length; j++) {
@@ -1083,7 +1656,7 @@
           const dy = Math.abs(b.y - a.y);
           if (dx < origW * 0.45) continue;
           const angle = Math.atan2(dy, dx);
-          if (angle > 0.14) continue; // ~8 độ
+          if (angle > 0.14) continue;
           const sizeRatio = Math.max(a.size, b.size) / Math.min(a.size, b.size);
           if (sizeRatio > 1.7) continue;
           hPairs.push({
@@ -1096,30 +1669,22 @@
         }
       }
 
-      // Ghép 2 cặp ngang thành 1 hình chữ nhật (topPair, botPair)
       const rects = [];
       for (let i = 0; i < hPairs.length; i++) {
         for (let j = i + 1; j < hPairs.length; j++) {
           let top = hPairs[i], bot = hPairs[j];
           if (top.midY > bot.midY) [top, bot] = [bot, top];
 
-          // 4 đỉnh phải hoàn toàn phân biệt
           const ids = new Set([top.L.id, top.R.id, bot.L.id, bot.R.id]);
           if (ids.size < 4) continue;
 
           const rectH = bot.midY - top.midY;
           const avgW = (top.dx + bot.dx) / 2;
           const ratio = rectH / avgW;
-          // Phần I thường có tỷ lệ cao/rộng ~0.18..0.38, Phần II ~0.24..0.52
           if (ratio < 0.14 || ratio > 0.58) continue;
-
-          // Kiểm tra độ song song cạnh trên & dưới
           if (Math.abs(top.slope - bot.slope) > 0.05) continue;
-
-          // Kiểm tra độ chênh bề rộng trên & dưới
           if (Math.abs(top.dx - bot.dx) / avgW > 0.09) continue;
 
-          // Kiểm tra 2 cạnh trái/phải gần vuông góc với cạnh trên
           const leftTilt = Math.abs((bot.L.x - top.L.x) / rectH + top.slope);
           const rightTilt = Math.abs((bot.R.x - top.R.x) / rectH + top.slope);
           if (leftTilt > 0.18 || rightTilt > 0.18) continue;
@@ -1145,7 +1710,6 @@
         }
       }
 
-      // 5. Chọn cặp 2 hình chữ nhật tốt nhất: Phần I nằm trên, Phần II nằm dưới, 8 đỉnh phân biệt
       let bestPair = null;
       let bestPairScore = -Infinity;
 
@@ -1154,19 +1718,16 @@
           if (i === j) continue;
           const r1 = rects[i];
           const r2 = rects[j];
-          // r1 phải nằm phía trên r2 và không chồng lấn
           if (r2.topY <= r1.botY + r1.rectH * 0.08) continue;
           const gap = r2.topY - r1.botY;
           if (gap > r1.avgW * 0.55) continue;
 
-          // Bắt buộc 8 điểm hoàn toàn khác nhau
           let overlap = false;
           for (const id of r1.ids) {
             if (r2.ids.has(id)) { overlap = true; break; }
           }
           if (overlap) continue;
 
-          // Cho phép Phần II hẹp hơn nhẹ so với Phần I (0.75 .. 1.15)
           const wRatio = r2.avgW / r1.avgW;
           if (wRatio < 0.72 || wRatio > 1.15) continue;
 
@@ -1195,7 +1756,6 @@
         return { found: 8, ok: true };
       }
 
-      // Nếu chỉ bắt được 1 hình chữ nhật rõ nét -> dùng nó và ước lượng phần còn lại
       if (rects.length > 0) {
         rects.sort((a, b) => b.quality - a.quality);
         const r = rects[0];
@@ -1256,7 +1816,6 @@
     }
 
     function computeHomography(dstPts, srcPts) {
-      // Ánh xạ từ tọa độ đích (dst) ngược về tọa độ ảnh gốc (src)
       const A = [];
       const b = [];
       for (let i = 0; i < 4; i++) {
@@ -1339,7 +1898,6 @@
       const h = imgData.height;
       const data = imgData.data;
 
-      // Tính độ sáng nền trắng cục bộ ở vòng ngoài ô tròn
       let bgSum = 0, bgCnt = 0;
       const rOut1 = r * 1.18, rOut2 = r * 1.55;
       for (let dy = -Math.ceil(rOut2); dy <= Math.ceil(rOut2); dy++) {
@@ -1362,7 +1920,6 @@
       const bgMean = bgCnt > 10 ? bgSum / bgCnt : 225;
       const darkCut = Math.min(185, bgMean - 42);
 
-      // Đo bên trong lõi ô tròn (72% bán kính để bỏ qua nét viền in sẵn)
       const rIn = r * 0.72;
       let dark = 0, tot = 0;
       for (let dy = -Math.ceil(rIn); dy <= Math.ceil(rIn); dy++) {
@@ -1395,7 +1952,6 @@
       const thresh = calib.fillThresh;
 
       if (!skipReDetectAnswers) {
-        // Đọc Phần I (12 câu)
         detectedP1 = Array(12).fill(null);
         for (let q = 0; q < 12; q++) {
           const boxIdx = Math.floor(q / 4);
@@ -1410,7 +1966,6 @@
           if (marked.length === 1) {
             detectedP1[q] = PART1_OPTS[marked[0]];
           } else if (marked.length > 1) {
-            // Nếu có 1 ô đậm vượt trội hẳn ô còn lại thì ưu tiên ô đậm nhất
             const sorted = [...fills].map((f, i) => ({ f, i })).sort((a, b) => b.f - a.f);
             if (sorted[0].f - sorted[1].f >= 22) {
               detectedP1[q] = PART1_OPTS[sorted[0].i];
@@ -1420,7 +1975,6 @@
           }
         }
 
-        // Đọc Phần II (4 câu × 4 ý)
         detectedP2 = Array.from({ length: 4 }, () => Array(4).fill(null));
         for (let q = 0; q < 4; q++) {
           for (let item = 0; item < 4; item++) {
@@ -1452,7 +2006,6 @@
     function drawGradingOverlays() {
       const activeExam = getActiveExam();
 
-      // Vẽ overlay Phần I
       const c1 = document.getElementById('canvas-p1');
       const ctx1 = c1.getContext('2d');
       for (let q = 0; q < 12; q++) {
@@ -1486,7 +2039,6 @@
             ctx1.stroke();
           }
 
-          // Chấm vàng chỉ đáp án đúng nếu học sinh làm sai/bỏ trống
           if (opt === key && ans !== key) {
             ctx1.beginPath();
             ctx1.arc(cx, cy, 5, 0, Math.PI * 2);
@@ -1499,7 +2051,6 @@
         });
       }
 
-      // Vẽ overlay Phần II
       const c2 = document.getElementById('canvas-p2');
       const ctx2 = c2.getContext('2d');
       for (let q = 0; q < 4; q++) {
@@ -1605,7 +2156,6 @@
       const ctx = canvas.getContext('2d');
       ctx.drawImage(sourceImg, 0, 0, w, h);
 
-      // Vẽ các ứng viên Debug nếu người dùng bật
       if (showDebugCandidates && lastDebugCandidates.length > 0) {
         ctx.save();
         ctx.strokeStyle = '#f97316';
@@ -1650,7 +2200,6 @@
       drawQuad(cornersP1, '#10b981', 'rgba(16, 185, 129, 0.92)', labels);
       drawQuad(cornersP2, '#2563eb', 'rgba(37, 99, 235, 0.92)', labels);
 
-      // Vẽ tâm ngắm khi đang kéo điểm
       if (draggingCorner) {
         const pt = draggingCorner.part === 1 ? cornersP1[draggingCorner.idx] : cornersP2[draggingCorner.idx];
         ctx.save();
@@ -1735,7 +2284,6 @@
     function renderReviewGrids() {
       const activeExam = getActiveExam();
 
-      // Phần I
       const p1Wrap = document.getElementById('review-p1-grid');
       p1Wrap.innerHTML = '';
       for (let q = 0; q < 12; q++) {
@@ -1771,7 +2319,6 @@
         p1Wrap.appendChild(card);
       }
 
-      // Phần II
       const p2Wrap = document.getElementById('review-p2-grid');
       p2Wrap.innerHTML = '';
       for (let q = 0; q < 4; q++) {
@@ -1840,7 +2387,6 @@
       runOMRAndRender(false);
     }
 
-    // Tự động thu gọn kích thước & dung lượng ảnh phiếu (giữ sắc nét cho OMR, giảm 80-90% dung lượng)
     function compressAndLoadImage(rawImg, label = 'Đã tải phiếu') {
       const origW = rawImg.naturalWidth || rawImg.width;
       const origH = rawImg.naturalHeight || rawImg.height;
@@ -1889,7 +2435,6 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, c.width, c.height);
 
-      // Tiêu đề
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 24px Times New Roman, serif';
       ctx.textAlign = 'center';
@@ -1899,7 +2444,6 @@
       ctx.font = 'bold 19px Times New Roman, serif';
       ctx.fillText('I. PHẦN TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN (3,0 điểm)', 85, 82);
 
-      // Khung Phần I: 4 ô vuông định vị
       const p1X = 75, p1Y = 120, p1W = 950, p1H = 247;
       const sq = 22;
       ctx.fillStyle = '#000000';
@@ -1908,7 +2452,6 @@
       ctx.fillRect(p1X + p1W - sq / 2, p1Y + p1H - sq / 2, sq, sq);
       ctx.fillRect(p1X - sq / 2, p1Y + p1H - sq / 2, sq, sq);
 
-      // Vẽ 3 bảng Phần I
       ctx.strokeStyle = '#000000';
       ctx.lineWidth = 1.5;
       [0, 1, 2].forEach(b => {
@@ -1917,7 +2460,6 @@
       });
 
       const activeExam = getActiveExam();
-      // Tô mẫu (đúng 10 câu, sai 2 câu để minh họa màu xanh/đỏ/vàng)
       const sampleP1 = [...activeExam.keyP1];
       sampleP1[2] = sampleP1[2] === 'A' ? 'B' : 'A';
       sampleP1[7] = sampleP1[7] === 'C' ? 'D' : 'C';
@@ -1951,12 +2493,10 @@
         });
       }
 
-      // Tiêu đề Phần II
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 19px Times New Roman, serif';
       ctx.fillText('II. PHẦN TRẮC NGHIỆM ĐÚNG SAI (4,0 điểm)', 85, 425);
 
-      // Khung Phần II (hẹp hơn nhẹ giống phiếu thật)
       const p2X = 95, p2Y = 465, p2W = 910, p2H = 282;
       ctx.fillStyle = '#000000';
       ctx.fillRect(p2X - sq / 2, p2Y - sq / 2, sq, sq);
@@ -2074,7 +2614,7 @@
           showToast('Đã tải file mẫu danh sách học sinh (.xlsx)!', 'success');
           return;
         } catch {
-          // Dự phòng xuất CSV nếu trình duyệt hạn chế
+          // Fallback CSV
         }
       }
 
@@ -2116,7 +2656,6 @@
         return;
       }
 
-      // Tìm dòng tiêu đề trong 5 dòng đầu
       let headerRowIdx = -1;
       let colSbd = -1, colFullName = -1, colLastName = -1, colFirstName = -1, colGrade = -1, colClass = -1;
 
@@ -2138,7 +2677,6 @@
         }
       }
 
-      // Nếu không có tiêu đề rõ ràng: mặc định [STT, SBD, Họ tên, Khối, Lớp] hoặc [Họ tên]
       const startRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
       if (headerRowIdx === -1) {
         const firstLen = (matrix[0] || []).length;
@@ -2183,7 +2721,6 @@
         return;
       }
 
-      // Gộp thông minh (cập nhật nếu trùng lớp + tên/SBD, giữ nguyên các lớp khác đã nạp)
       const map = new Map();
       studentRoster.forEach(st => map.set(st.id, st));
       imported.forEach(st => map.set(st.id, st));
@@ -2225,7 +2762,7 @@
               processStudentRowsMatrix(matrix);
               return;
             } catch {
-              // Fallback parser bên dưới
+              // Fallback parser
             }
           }
           processStudentRowsMatrix(parseCSVLinesFallback(text));
@@ -2307,9 +2844,13 @@
 
       wrap.classList.remove('hidden');
       const { list, scope } = getStudentsForCurrentClass();
+      const activeTeacher = getActiveTeacher();
 
-      // Kiểm tra học sinh đã chấm trong Bảng điểm
-      const gradedNames = new Set(gradesList.map(g => normalizeTextKey(g.studentName)));
+      const gradedNames = new Set(
+        gradesList
+          .filter(g => g.teacherId === activeTeacher.id)
+          .map(g => normalizeTextKey(g.studentName))
+      );
       let gradedCount = 0;
 
       select.innerHTML = `<option value="">-- Chọn học sinh (${scope} • ${list.length} HS) --</option>`;
@@ -2361,7 +2902,6 @@
       const activeExam = getActiveExam();
       document.getElementById('header-exam-subtitle').textContent = `${appConfig.examName} • Khối ${appConfig.gradeLevel} • Lớp ${appConfig.className} • ${formatCodeLabel(activeExam.code)}`;
 
-      // Đồng bộ dropdown chọn Tên Khối & Tên Lớp ở Tab Chấm bài
       const gradeSel = document.getElementById('grade-level-select');
       if (gradeSel) gradeSel.value = String(appConfig.gradeLevel);
 
@@ -2378,7 +2918,6 @@
         });
       }
 
-      // Đồng bộ dropdown chọn Đề ở Tab Chấm bài
       const sel = document.getElementById('grade-exam-code');
       sel.innerHTML = '';
       appConfig.examCodes.forEach(item => {
@@ -2522,20 +3061,29 @@
     }
 
     function exportKeysJSON() {
-      const blob = new Blob([JSON.stringify(appConfig.examCodes, null, 2)], { type: 'application/json' });
+      const bundle = {
+        format: 'omr_pro_bundle_v2',
+        examName: appConfig.examName,
+        gradeLevel: appConfig.gradeLevel,
+        p2Mode: appConfig.p2Mode,
+        sheetsUrl: appConfig.sheetsUrl,
+        sheetsTabName: appConfig.sheetsTabName,
+        autoSyncSheets: appConfig.autoSyncSheets,
+        examCodes: appConfig.examCodes
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DapAn_${sanitizeFilenamePart(appConfig.examName)}_Khoi${appConfig.gradeLevel}.json`;
+      a.download = `CauHinh_DapAn_${sanitizeFilenamePart(appConfig.examName)}_Khoi${appConfig.gradeLevel}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Đã sao lưu toàn bộ đáp án ra file JSON!', 'success');
+      showToast('Đã sao lưu Đáp án + Link Google Sheets ra file JSON!', 'success');
     }
 
     function renderConfigTab() {
       const activeExam = getActiveExam();
 
-      // Đồng bộ Checkbox Tên bài kiểm tra
       document.querySelectorAll('input[name="cfg-exam-name-cb"]').forEach(cb => {
         const checked = cb.value === appConfig.examName;
         cb.checked = checked;
@@ -2546,7 +3094,6 @@
         }
       });
 
-      // Đồng bộ Checkbox Tên Khối
       document.querySelectorAll('input[name="cfg-grade-level-cb"]').forEach(cb => {
         const checked = Number(cb.value) === Number(appConfig.gradeLevel);
         cb.checked = checked;
@@ -2557,9 +3104,17 @@
         }
       });
 
-      // Đồng bộ List box Lớp (1 -> 11)
+      const urlEl = document.getElementById('cfg-sheets-url');
+      if (urlEl && document.activeElement !== urlEl) urlEl.value = appConfig.sheetsUrl || '';
+      const tabEl = document.getElementById('cfg-sheets-tabname');
+      if (tabEl && document.activeElement !== tabEl) tabEl.value = appConfig.sheetsTabName || 'BangDiem_OMR';
+      const autoEl = document.getElementById('cfg-sheets-autosync');
+      if (autoEl) autoEl.checked = !!appConfig.autoSyncSheets;
+
       renderClassListBox();
       syncExamCodeSelectors();
+      renderTeacherUI();
+      updateSheetsUIState();
       renderStudentRosterConfig();
       renderStudentRosterPicker();
 
@@ -2570,7 +3125,6 @@
         r.checked = r.value === appConfig.p2Mode;
       });
 
-      // Render danh sách nút chọn Đề / Mã đề
       const pillsWrap = document.getElementById('cfg-code-pills');
       pillsWrap.innerHTML = '';
       appConfig.examCodes.forEach(item => {
@@ -2593,7 +3147,6 @@
         pillsWrap.appendChild(btn);
       });
 
-      // Render đáp án Phần I
       const p1Wrap = document.getElementById('cfg-p1-keys');
       p1Wrap.innerHTML = '';
       for (let q = 0; q < 12; q++) {
@@ -2620,7 +3173,6 @@
         p1Wrap.appendChild(card);
       }
 
-      // Render đáp án Phần II
       const p2Wrap = document.getElementById('cfg-p2-keys');
       p2Wrap.innerHTML = '';
       for (let q = 0; q < 4; q++) {
@@ -2660,9 +3212,11 @@
      * 10. TAB BẢNG ĐIỂM & XUẤT EXCEL (.CSV UTF-8 BOM)
      *************************************************************************/
     function getFilteredGrades() {
+      const fTeacher = selectedTeacherFilter || 'ALL';
       const fGrade = document.getElementById('filter-grade')?.value || 'ALL';
       const fClass = document.getElementById('filter-class')?.value || 'ALL';
       return gradesList.filter(g => {
+        if (fTeacher !== 'ALL' && g.teacherId !== fTeacher) return false;
         const gGrade = g.gradeName || `Khối ${appConfig.gradeLevel}`;
         const gClass = g.className || `Lớp ${appConfig.className}`;
         if (fGrade !== 'ALL' && gGrade !== fGrade) return false;
@@ -2672,6 +3226,7 @@
     }
 
     function syncScoreFilters() {
+      const fTeacher = selectedTeacherFilter || 'ALL';
       const fGrade = document.getElementById('filter-grade')?.value || 'ALL';
       const fClassEl = document.getElementById('filter-class');
       if (!fClassEl) return;
@@ -2679,6 +3234,7 @@
 
       const classesSet = new Set();
       gradesList.forEach(g => {
+        if (fTeacher !== 'ALL' && g.teacherId !== fTeacher) return;
         const gGrade = g.gradeName || `Khối ${appConfig.gradeLevel}`;
         const gClass = g.className || `Lớp ${appConfig.className}`;
         if (fGrade === 'ALL' || gGrade === fGrade) classesSet.add(gClass);
@@ -2695,20 +3251,25 @@
     }
 
     function renderScoresTab() {
+      renderTeacherUI();
       syncScoreFilters();
       renderStudentRosterPicker();
-      document.getElementById('badge-count').textContent = gradesList.length;
+
+      const activeTeacher = getActiveTeacher();
+      const activeTeacherCount = gradesList.filter(g => g.teacherId === activeTeacher.id).length;
+      document.getElementById('badge-count').textContent = activeTeacherCount;
 
       const filtered = getFilteredGrades();
       const count = filtered.length;
       document.getElementById('stat-total').textContent = count;
+      updateSheetsUIState();
 
       if (count === 0) {
         document.getElementById('stat-avg').textContent = '0.00';
         document.getElementById('stat-max').textContent = '0.00';
         document.getElementById('stat-pass').textContent = '0%';
         document.getElementById('scores-tbody').innerHTML = `
-          <tr><td colspan="11" class="py-10 text-center text-slate-400 text-sm">Chưa có bài chấm nào phù hợp.</td></tr>
+          <tr><td colspan="12" class="py-10 text-center text-slate-400 text-sm">Chưa có bài chấm nào trong hồ sơ đang lọc.</td></tr>
         `;
         return;
       }
@@ -2726,27 +3287,41 @@
       filtered.forEach((g, idx) => {
         const gGrade = g.gradeName || `Khối ${appConfig.gradeLevel}`;
         const gClass = g.className || `Lớp ${appConfig.className}`;
+        const gTeacher = g.teacherName || activeTeacher.name;
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 transition';
         tr.innerHTML = `
-          <td class="py-3 px-4 font-medium text-slate-500">${idx + 1}</td>
-          <td class="py-3 px-4 font-semibold text-slate-900">${escapeHTML(g.studentName)}</td>
-          <td class="py-3 px-4 text-center text-xs font-semibold text-slate-600">${escapeHTML(gGrade)}</td>
-          <td class="py-3 px-4 text-center text-xs font-semibold text-indigo-700">${escapeHTML(gClass)}</td>
-          <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">${escapeHTML(g.examCode || 'Đề 1')}</span></td>
-          <td class="py-3 px-4 text-center text-slate-700">${g.p1Score.toFixed(2)}</td>
-          <td class="py-3 px-4 text-center text-slate-700">${g.p2Score.toFixed(2)}</td>
-          <td class="py-3 px-4 text-center text-slate-700">${g.p3Score.toFixed(2)}</td>
-          <td class="py-3 px-4 text-center">
+          <td class="py-3 px-3.5 font-medium text-slate-500">${idx + 1}</td>
+          <td class="py-3 px-3.5">
+            <div class="font-semibold text-slate-900">${escapeHTML(g.studentName)}</div>
+            <div class="text-[11px] text-slate-400">PI: ${g.p1Correct}/12 • PII: ${g.p2CorrectItems}/16</div>
+          </td>
+          <td class="py-3 px-3.5 text-xs font-semibold text-slate-600">${escapeHTML(gTeacher)}</td>
+          <td class="py-3 px-3 text-center text-xs font-semibold text-slate-600">${escapeHTML(gGrade)}</td>
+          <td class="py-3 px-3 text-center text-xs font-semibold text-indigo-700">${escapeHTML(gClass)}</td>
+          <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">${escapeHTML(g.examCode || 'Đề 1')}</span></td>
+          <td class="py-3 px-3 text-center text-slate-700">${g.p1Score.toFixed(2)}</td>
+          <td class="py-3 px-3 text-center text-slate-700">${g.p2Score.toFixed(2)}</td>
+          <td class="py-3 px-3 text-center text-slate-700">${g.p3Score.toFixed(2)}</td>
+          <td class="py-3 px-3 text-center">
             <span class="px-2.5 py-1 rounded-lg font-bold text-xs ${g.total >= 8 ? 'bg-emerald-100 text-emerald-800' : (g.total >= 5 ? 'bg-indigo-100 text-indigo-800' : 'bg-rose-100 text-rose-800')}">
               ${g.total.toFixed(2)}
             </span>
           </td>
-          <td class="py-3 px-4 text-xs text-slate-500">PI: ${g.p1Correct}/12 • PII: ${g.p2CorrectItems}/16</td>
-          <td class="py-3 px-4 text-right">
+          <td class="py-3 px-3 text-center">
+            ${g.synced
+              ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Đã gửi</span>'
+              : `<button data-sync="${g.id}" type="button" class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-bold transition" title="Bấm để gửi bài này lên Google Sheets">Chưa gửi</button>`
+            }
+          </td>
+          <td class="py-3 px-3.5 text-right">
             <button data-del="${g.id}" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50 transition">Xóa</button>
           </td>
         `;
+        const syncOneBtn = tr.querySelector('[data-sync]');
+        if (syncOneBtn) {
+          syncOneBtn.onclick = () => syncRecordsToSheets([g], false);
+        }
         tr.querySelector('[data-del]').onclick = () => {
           gradesList = gradesList.filter(item => item.id !== g.id);
           saveJSON('omr_grades_v1', gradesList);
@@ -2767,9 +3342,11 @@
         showToast('Bảng điểm đang trống, chưa có dữ liệu để xuất.', 'warning');
         return;
       }
-      const headers = ['STT', 'Họ tên / SBD', 'Tên Khối', 'Tên Lớp', 'Đề', 'Điểm Phần I', 'Điểm Phần II', 'Điểm Tự luận', 'Tổng điểm', 'Số câu đúng Phần I', 'Số ý đúng Phần II', 'Thời gian chấm'];
+      const headers = ['STT', 'Giáo viên', 'Bài kiểm tra', 'Họ tên / SBD', 'Tên Khối', 'Tên Lớp', 'Đề', 'Điểm Phần I', 'Điểm Phần II', 'Điểm Tự luận', 'Tổng điểm', 'Số câu đúng Phần I', 'Số ý đúng Phần II', 'Thời gian chấm'];
       const rows = dataToExport.map((g, i) => [
         i + 1,
+        `"${(g.teacherName || getActiveTeacher().name).replace(/"/g, '""')}"`,
+        `"${(g.examName || appConfig.examName).replace(/"/g, '""')}"`,
         `"${g.studentName.replace(/"/g, '""')}"`,
         `"${(g.gradeName || `Khối ${appConfig.gradeLevel}`).replace(/"/g, '""')}"`,
         `"${(g.className || `Lớp ${appConfig.className}`).replace(/"/g, '""')}"`,
@@ -2787,9 +3364,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
+      const teacherPart = selectedTeacherFilter === 'ALL'
+        ? 'TatCaGV'
+        : sanitizeFilenamePart((teacherProfiles.find(t => t.id === selectedTeacherFilter) || getActiveTeacher()).name);
       const fClass = document.getElementById('filter-class')?.value;
-      const classSuffix = (fClass && fClass !== 'ALL') ? sanitizeFilenamePart(fClass) : `Khoi${appConfig.gradeLevel}_Lop_${sanitizeFilenamePart(appConfig.className)}`;
-      a.download = `BangDiem_${sanitizeFilenamePart(appConfig.examName)}_${classSuffix}.csv`;
+      const classSuffix = (fClass && fClass !== 'ALL') ? sanitizeFilenamePart(fClass) : `Khoi${appConfig.gradeLevel}`;
+      a.download = `BangDiem_${sanitizeFilenamePart(appConfig.examName)}_${classSuffix}_${teacherPart}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Đã xuất file Excel (.csv) thành công!', 'success');
@@ -2883,6 +3463,9 @@
     }
 
     function initApp() {
+      // Nạp nội dung mã Google Apps Script vào modal
+      document.getElementById('gas-code-block').textContent = GOOGLE_APPS_SCRIPT_CODE;
+
       // 1. Chuyển tab
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2891,12 +3474,106 @@
           document.getElementById(`tab-${target}`).classList.remove('hidden');
           document.querySelectorAll('.tab-btn').forEach(b => {
             const active = b.dataset.tab === target;
-            b.className = `tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+            b.className = `tab-btn flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
               active ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`;
           });
           if (target === 'scores') renderScoresTab();
         });
+      });
+
+      // 1B. Sự kiện Hồ sơ Giáo viên
+      document.getElementById('header-teacher-select').addEventListener('change', (e) => {
+        switchActiveTeacher(e.target.value, true);
+      });
+      document.getElementById('btn-header-add-teacher').addEventListener('click', () => openTeacherModal('add'));
+      document.getElementById('btn-cfg-rename-teacher').addEventListener('click', () => openTeacherModal('rename'));
+      document.getElementById('teacher-modal-close').addEventListener('click', closeTeacherModal);
+      document.getElementById('teacher-modal-cancel').addEventListener('click', closeTeacherModal);
+      document.getElementById('teacher-modal-save').addEventListener('click', () => {
+        const val = document.getElementById('teacher-modal-input').value;
+        const ok = teacherModalMode === 'rename' ? renameActiveTeacher(val) : addTeacherProfile(val);
+        if (ok) closeTeacherModal();
+      });
+      document.getElementById('teacher-modal-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('teacher-modal-save').click();
+      });
+
+      document.getElementById('btn-cfg-add-teacher').addEventListener('click', () => {
+        const inp = document.getElementById('cfg-new-teacher-input');
+        if (addTeacherProfile(inp.value)) inp.value = '';
+      });
+      document.getElementById('cfg-new-teacher-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('btn-cfg-add-teacher').click();
+      });
+
+      document.getElementById('btn-cfg-delete-teacher').addEventListener('click', () => {
+        if (teacherProfiles.length <= 1) {
+          showToast('Cần giữ lại ít nhất 1 hồ sơ giáo viên.', 'warning');
+          return;
+        }
+        const active = getActiveTeacher();
+        const cnt = gradesList.filter(g => g.teacherId === active.id).length;
+        showConfirmModal(
+          'Xóa hồ sơ Giáo viên',
+          `Bạn có chắc muốn xóa hồ sơ "${active.name}"${cnt > 0 ? ` cùng ${cnt} bài chấm đã lưu của hồ sơ này` : ''}?`,
+          () => {
+            teacherProfiles = teacherProfiles.filter(t => t.id !== active.id);
+            gradesList = gradesList.filter(g => g.teacherId !== active.id);
+            appConfig.activeTeacherId = teacherProfiles[0].id;
+            selectedTeacherFilter = appConfig.activeTeacherId;
+            saveJSON('omr_teachers_v1', teacherProfiles);
+            saveJSON('omr_grades_v1', gradesList);
+            saveJSON('omr_config_v1', appConfig);
+            renderTeacherUI();
+            renderScoresTab();
+            showToast(`Đã xóa hồ sơ "${active.name}".`, 'info');
+          }
+        );
+      });
+
+      // 1C. Sự kiện Google Sheets Tổ bộ môn
+      document.getElementById('cfg-sheets-url').addEventListener('input', (e) => {
+        appConfig.sheetsUrl = e.target.value.trim();
+        saveJSON('omr_config_v1', appConfig);
+        updateSheetsUIState();
+      });
+      document.getElementById('cfg-sheets-tabname').addEventListener('input', (e) => {
+        appConfig.sheetsTabName = e.target.value.trim() || 'BangDiem_OMR';
+        saveJSON('omr_config_v1', appConfig);
+        updateSheetsUIState();
+      });
+      document.getElementById('cfg-sheets-autosync').addEventListener('change', (e) => {
+        appConfig.autoSyncSheets = e.target.checked;
+        saveJSON('omr_config_v1', appConfig);
+        updateSheetsUIState();
+      });
+      document.getElementById('btn-test-sheets').addEventListener('click', testGoogleSheetsConnection);
+
+      const guideModal = document.getElementById('sheets-guide-modal');
+      const closeGuide = () => {
+        guideModal.classList.add('hidden');
+        guideModal.classList.remove('flex');
+      };
+      document.getElementById('btn-open-sheets-guide').addEventListener('click', () => {
+        guideModal.classList.remove('hidden');
+        guideModal.classList.add('flex');
+      });
+      document.getElementById('sheets-guide-close').addEventListener('click', closeGuide);
+      document.getElementById('sheets-guide-done').addEventListener('click', closeGuide);
+      document.getElementById('btn-copy-gas-code').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_CODE);
+          showToast('Đã sao chép mã Google Apps Script!', 'success');
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = GOOGLE_APPS_SCRIPT_CODE;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Đã sao chép mã Google Apps Script!', 'success');
+        }
       });
 
       // 2. Tải ảnh, Chụp ảnh, Phiếu mẫu
@@ -2936,7 +3613,7 @@
         }
       });
 
-      // 4. Nút Debug & Đặt lại góc
+      // 4. Nút Debug, Đặt lại góc & Thu phóng ảnh gốc
       document.getElementById('btn-toggle-debug').addEventListener('click', (e) => {
         showDebugCandidates = !showDebugCandidates;
         e.target.textContent = showDebugCandidates ? 'Ẩn điểm dò' : 'Hiện điểm dò';
@@ -3038,12 +3715,17 @@
           return;
         }
         const nameInput = document.getElementById('student-name');
-        const studentName = nameInput.value.trim() || `Học sinh #${gradesList.length + 1}`;
+        const activeTeacher = getActiveTeacher();
+        const teacherCount = gradesList.filter(g => g.teacherId === activeTeacher.id).length;
+        const studentName = nameInput.value.trim() || `Học sinh #${teacherCount + 1}`;
         const scores = calculateScores();
         const activeExam = getActiveExam();
 
-        gradesList.push({
+        const newRecord = {
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          teacherId: activeTeacher.id,
+          teacherName: activeTeacher.name,
+          examName: appConfig.examName,
           studentName,
           gradeName: `Khối ${appConfig.gradeLevel}`,
           className: `Lớp ${appConfig.className}`,
@@ -3054,15 +3736,25 @@
           p2Score: scores.p2Score,
           p3Score: scores.p3Score,
           total: scores.total,
+          synced: false,
           timestamp: new Date().toLocaleString('vi-VN')
-        });
+        };
+
+        gradesList.push(newRecord);
         saveJSON('omr_grades_v1', gradesList);
         renderScoresTab();
+
         nameInput.value = '';
         const rosterSel = document.getElementById('student-roster-select');
         if (rosterSel) rosterSel.value = '';
         setEssayScore(0);
-        showToast(`Đã lưu điểm cho "${studentName}" (${scores.total.toFixed(2)}đ - Lớp ${appConfig.className}).`, 'success');
+
+        showToast(`Đã lưu "${studentName}" (${scores.total.toFixed(2)}đ • ${activeTeacher.name}).`, 'success');
+
+        // Tự động gửi lên Google Sheets nếu đã cấu hình & bật tự động gửi
+        if (isValidSheetsUrl(appConfig.sheetsUrl) && appConfig.autoSyncSheets) {
+          syncRecordsToSheets([newRecord], true);
+        }
       });
 
       // 7. Tab Cấu hình & Quản lý Đề 1 / Đề 2
@@ -3166,6 +3858,19 @@
                 renderConfigTab();
                 if (sourceImg) runOMRAndRender(true);
                 showToast(`Đã nạp ${parsed.length} đề từ file JSON!`, 'success');
+              } else if (parsed && Array.isArray(parsed.examCodes) && parsed.examCodes.length > 0) {
+                appConfig.examCodes = parsed.examCodes;
+                appConfig.activeCode = parsed.examCodes[0].code;
+                if (EXAM_NAME_OPTIONS.includes(parsed.examName)) appConfig.examName = parsed.examName;
+                if (GRADE_LEVEL_OPTIONS.includes(Number(parsed.gradeLevel))) appConfig.gradeLevel = Number(parsed.gradeLevel);
+                if (parsed.p2Mode === 'linear' || parsed.p2Mode === 'progressive') appConfig.p2Mode = parsed.p2Mode;
+                if (typeof parsed.sheetsUrl === 'string') appConfig.sheetsUrl = parsed.sheetsUrl;
+                if (typeof parsed.sheetsTabName === 'string' && parsed.sheetsTabName.trim()) appConfig.sheetsTabName = parsed.sheetsTabName;
+                if (typeof parsed.autoSyncSheets === 'boolean') appConfig.autoSyncSheets = parsed.autoSyncSheets;
+                saveJSON('omr_config_v1', appConfig);
+                renderConfigTab();
+                if (sourceImg) runOMRAndRender(true);
+                showToast(`Đã nạp trọn bộ cấu hình (${parsed.examCodes.length} đề${parsed.sheetsUrl ? ' + Link Google Sheets' : ''})!`, 'success');
               } else {
                 showToast('Định dạng file JSON không hợp lệ.', 'error');
               }
@@ -3181,19 +3886,33 @@
       });
 
       // 8. Tab Bảng điểm
+      document.getElementById('filter-teacher').addEventListener('change', (e) => {
+        selectedTeacherFilter = e.target.value;
+        document.getElementById('filter-class').value = 'ALL';
+        renderScoresTab();
+      });
       document.getElementById('filter-grade').addEventListener('change', () => {
         document.getElementById('filter-class').value = 'ALL';
         renderScoresTab();
       });
       document.getElementById('filter-class').addEventListener('change', renderScoresTab);
+      document.getElementById('btn-sync-all-sheets').addEventListener('click', () => {
+        const unsynced = getFilteredGrades().filter(g => !g.synced);
+        syncRecordsToSheets(unsynced, false);
+      });
       document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
       document.getElementById('btn-clear-all').addEventListener('click', () => {
-        if (gradesList.length === 0) return;
-        showConfirmModal('Xóa toàn bộ bảng điểm', 'Tất cả bài chấm đã lưu sẽ bị xóa vĩnh viễn. Bạn chắc chắn muốn tiếp tục?', () => {
-          gradesList = [];
+        const filtered = getFilteredGrades();
+        if (filtered.length === 0) return;
+        const scopeLabel = selectedTeacherFilter === 'ALL'
+          ? `tất cả ${filtered.length} bài chấm đang lọc`
+          : `${filtered.length} bài chấm của hồ sơ đang lọc`;
+        showConfirmModal('Xóa bảng điểm', `Bạn có chắc muốn xóa ${scopeLabel}? Hành động này không thể hoàn tác.`, () => {
+          const delIds = new Set(filtered.map(g => g.id));
+          gradesList = gradesList.filter(g => !delIds.has(g.id));
           saveJSON('omr_grades_v1', gradesList);
           renderScoresTab();
-          showToast('Đã xóa toàn bộ bảng điểm.', 'info');
+          showToast(`Đã xóa ${delIds.size} bài chấm.`, 'info');
         });
       });
 
