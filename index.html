@@ -352,181 +352,176 @@
           </p>
         </div>
 
-        <!-- Lưới 2 cột: Ảnh phiếu & Kết quả chấm -->
+        <!-- Lưới 2 cột: Tổng hợp điểm & Chi tiết bài làm -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <!-- Cột trái: Vùng ảnh phiếu & Hiệu chỉnh 8 góc -->
-          <div class="lg:col-span-7 space-y-3">
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-sm space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                  <h2 class="text-sm font-extrabold text-slate-900">Khung nhận diện phiếu OMR (8 góc)</h2>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button id="btn-redetect-corners" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
-                    Tự bắt 8 góc
-                  </button>
-                  <button id="btn-regrade-now" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                    Chấm lại
-                  </button>
-                </div>
-              </div>
-
-              <!-- Canvas hiển thị ảnh phiếu -->
-              <div id="canvas-wrapper" class="relative bg-slate-900/5 border-2 border-dashed border-slate-200 rounded-2xl overflow-hidden min-h-[300px] sm:min-h-[420px] flex items-center justify-center">
-                <div id="canvas-empty-state" class="p-8 text-center space-y-2 max-w-xs">
-                  <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                  </div>
-                  <p class="text-sm font-bold text-slate-700">Chưa có ảnh phiếu bài làm</p>
-                  <p class="text-xs text-slate-500">Kéo 8 điểm tròn màu xanh trên ảnh (nếu lệch) để khớp đúng 8 ô vuông đen định vị.</p>
-                </div>
-                <canvas id="omr-canvas" class="hidden"></canvas>
-              </div>
-
-              <!-- Chú thích màu sắc -->
-              <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-600">
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tô đúng</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Tô sai</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Đáp án đúng</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Điểm kéo góc</span>
-              </div>
-
-              <!-- Bộ hiệu chỉnh độ nhạy (thu gọn) -->
-              <details class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
-                  <span>Hiệu chỉnh độ nhạy tô đen &amp; vi chỉnh lưới</span>
-                  <span class="text-[11px] text-blue-600 font-semibold">Mở rộng</span>
-                </summary>
-                <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div>
-                    <div class="flex justify-between font-semibold text-slate-600 mb-1">
-                      <label for="slider-threshold">Độ nhạy tô đen</label>
-                      <span id="val-threshold" class="text-blue-700 font-bold">26%</span>
-                    </div>
-                    <input id="slider-threshold" type="range" min="10" max="55" step="1" value="26" class="w-full accent-blue-600" />
-                  </div>
-                  <div>
-                    <div class="flex justify-between font-semibold text-slate-600 mb-1">
-                      <label for="slider-offset-x">Dịch lưới ngang (X)</label>
-                      <span id="val-offset-x" class="text-blue-700 font-bold">0%</span>
-                    </div>
-                    <input id="slider-offset-x" type="range" min="-6" max="6" step="0.5" value="0" class="w-full accent-blue-600" />
-                  </div>
-                  <div>
-                    <div class="flex justify-between font-semibold text-slate-600 mb-1">
-                      <label for="slider-offset-y">Dịch lưới dọc (Y)</label>
-                      <span id="val-offset-y" class="text-blue-700 font-bold">0%</span>
-                    </div>
-                    <input id="slider-offset-y" type="range" min="-6" max="6" step="0.5" value="0" class="w-full accent-blue-600" />
-                  </div>
-                </div>
-              </details>
+          <!-- Card 1: Tổng hợp điểm & Lưu bài -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                Tổng hợp điểm &amp; Lưu bài
+              </h2>
+              <span id="grade-sheets-indicator" class="hidden px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                Tự gửi Google Sheets
+              </span>
             </div>
-          </div>
 
-          <!-- Cột phải: Tổng hợp điểm, Chọn học sinh & Lưu bài -->
-          <div class="lg:col-span-5 space-y-4">
-            <!-- Card 1: Tổng hợp điểm & Lưu bài -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-4">
-              <div class="flex items-center justify-between gap-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
-                  Tổng hợp điểm &amp; Lưu bài
-                </h2>
-                <span id="grade-sheets-indicator" class="hidden px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
-                  Tự gửi Google Sheets
-                </span>
-              </div>
-
-              <!-- Ngữ cảnh Khối / Lớp / Mã đề -->
-              <div class="grid grid-cols-3 gap-2">
-                <div>
-                  <label for="sel-grade-level" class="block text-[11px] font-bold text-slate-500 mb-1">Khối</label>
-                  <select id="sel-grade-level" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
-                </div>
-                <div>
-                  <label for="sel-class-name" class="block text-[11px] font-bold text-slate-500 mb-1">Tên Lớp</label>
-                  <select id="sel-class-name" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
-                </div>
-                <div>
-                  <label for="sel-exam-code" class="block text-[11px] font-bold text-slate-500 mb-1">Mã đề</label>
-                  <select id="sel-exam-code" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
-                </div>
-              </div>
-
-              <!-- Chọn nhanh học sinh từ danh sách Excel -->
-              <div id="student-picker-box" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-blue-900">Chọn nhanh học sinh lớp <span id="picker-class-label">...</span></span>
-                  <span id="picker-progress-badge" class="px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[10px] font-extrabold text-blue-700">Chưa nạp DS</span>
-                </div>
-                <input id="input-student-search" type="text" placeholder="Tìm nhanh theo tên hoặc SBD..." class="w-full px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <div id="student-picker-list" class="max-h-36 overflow-y-auto space-y-1 pr-0.5 text-xs">
-                  <div class="text-[11px] text-slate-500 italic py-1">Vào tab <b>Đáp án &amp; Cấu hình</b> để nạp file Excel danh sách học sinh.</div>
-                </div>
-              </div>
-
-              <!-- Nhập tay Họ tên / SBD -->
+            <!-- Ngữ cảnh Khối / Lớp / Mã đề -->
+            <div class="grid grid-cols-3 gap-2">
               <div>
-                <label for="input-student-name" class="block text-xs font-bold text-slate-700 mb-1">Họ và tên / Số báo danh</label>
-                <input id="input-student-name" type="text" placeholder="Chọn ở trên hoặc nhập tên học sinh..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <label for="sel-grade-level" class="block text-[11px] font-bold text-slate-500 mb-1">Khối</label>
+                <select id="sel-grade-level" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
               </div>
-
-              <!-- Bảng điểm thành phần -->
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80">
-                  <div class="text-[11px] font-bold text-emerald-700">Phần I</div>
-                  <div id="disp-score-p1" class="text-lg font-extrabold text-emerald-800 mt-0.5">0.00</div>
-                  <div id="disp-count-p1" class="text-[10px] font-semibold text-emerald-600">0/12 câu</div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200/80">
-                  <div class="text-[11px] font-bold text-sky-700">Phần II</div>
-                  <div id="disp-score-p2" class="text-lg font-extrabold text-sky-800 mt-0.5">0.00</div>
-                  <div id="disp-count-p2" class="text-[10px] font-semibold text-sky-600">0/16 ý</div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80">
-                  <label for="input-score-p3" class="block text-[11px] font-bold text-amber-800">Tự luận</label>
-                  <input id="input-score-p3" type="number" min="0" max="10" step="0.25" value="0" class="w-full mt-0.5 text-center bg-white rounded-lg border border-amber-300 py-0.5 text-base font-extrabold text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                  <div class="text-[10px] font-semibold text-amber-700 mt-0.5">Nhập tay</div>
-                </div>
+              <div>
+                <label for="sel-class-name" class="block text-[11px] font-bold text-slate-500 mb-1">Tên Lớp</label>
+                <select id="sel-class-name" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
               </div>
-
-              <!-- Tổng điểm & Nút lưu -->
-              <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-blue-700 to-sky-600 text-white shadow-md shadow-blue-600/20">
-                <div>
-                  <div class="text-[11px] font-semibold text-blue-100 uppercase tracking-wide">Tổng điểm bài thi</div>
-                  <div id="disp-score-total" class="text-3xl font-extrabold leading-none mt-1">0.00</div>
-                </div>
-                <button id="btn-save-score" type="button" class="px-5 py-3 rounded-xl bg-white hover:bg-blue-50 text-blue-800 text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
-                  Lưu vào Bảng điểm
-                </button>
+              <div>
+                <label for="sel-exam-code" class="block text-[11px] font-bold text-slate-500 mb-1">Mã đề</label>
+                <select id="sel-exam-code" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
               </div>
             </div>
 
-            <!-- Card 2: Chi tiết & Sửa nhanh từng câu -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-4">
-              <div class="flex items-center justify-between">
-                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
-                  Chi tiết bài làm (Chạm để sửa tay)
-                </h2>
-                <button id="btn-clear-detected" type="button" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition">Xóa trắng</button>
+            <!-- Chọn nhanh học sinh từ danh sách Excel -->
+            <div id="student-picker-box" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-blue-900">Chọn nhanh học sinh lớp <span id="picker-class-label">...</span></span>
+                <span id="picker-progress-badge" class="px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[10px] font-extrabold text-blue-700">Chưa nạp DS</span>
               </div>
+              <input id="input-student-search" type="text" placeholder="Tìm nhanh theo tên hoặc SBD..." class="w-full px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <div id="student-picker-list" class="max-h-36 overflow-y-auto space-y-1 pr-0.5 text-xs">
+                <div class="text-[11px] text-slate-500 italic py-1">Vào tab <b>Đáp án &amp; Cấu hình</b> để nạp file Excel danh sách học sinh.</div>
+              </div>
+            </div>
 
-              <!-- Phần I: 12 câu -->
-              <div class="space-y-2">
-                <div class="text-xs font-bold text-slate-700">Phần I — Trắc nghiệm nhiều phương án (Câu 1 – Câu 12)</div>
-                <div id="grade-p1-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
-              </div>
+            <!-- Nhập tay Họ tên / SBD -->
+            <div>
+              <label for="input-student-name" class="block text-xs font-bold text-slate-700 mb-1">Họ và tên / Số báo danh</label>
+              <input id="input-student-name" type="text" placeholder="Chọn ở trên hoặc nhập tên học sinh..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
 
-              <!-- Phần II: 4 câu Đúng/Sai -->
-              <div class="space-y-2 pt-2 border-t border-slate-100">
-                <div class="text-xs font-bold text-slate-700">Phần II — Trắc nghiệm Đúng / Sai (Câu 13 – Câu 16)</div>
-                <div id="grade-p2-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <!-- Bảng điểm thành phần -->
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80">
+                <div class="text-[11px] font-bold text-emerald-700">Phần I</div>
+                <div id="disp-score-p1" class="text-lg font-extrabold text-emerald-800 mt-0.5">0.00</div>
+                <div id="disp-count-p1" class="text-[10px] font-semibold text-emerald-600">0/12 câu</div>
               </div>
+              <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200/80">
+                <div class="text-[11px] font-bold text-sky-700">Phần II</div>
+                <div id="disp-score-p2" class="text-lg font-extrabold text-sky-800 mt-0.5">0.00</div>
+                <div id="disp-count-p2" class="text-[10px] font-semibold text-sky-600">0/16 ý</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80">
+                <label for="input-score-p3" class="block text-[11px] font-bold text-amber-800">Tự luận</label>
+                <input id="input-score-p3" type="number" min="0" max="10" step="0.25" value="0" class="w-full mt-0.5 text-center bg-white rounded-lg border border-amber-300 py-0.5 text-base font-extrabold text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <div class="text-[10px] font-semibold text-amber-700 mt-0.5">Nhập tay</div>
+              </div>
+            </div>
+
+            <!-- Tổng điểm & Nút lưu -->
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-blue-700 to-sky-600 text-white shadow-md shadow-blue-600/20">
+              <div>
+                <div class="text-[11px] font-semibold text-blue-100 uppercase tracking-wide">Tổng điểm bài thi</div>
+                <div id="disp-score-total" class="text-3xl font-extrabold leading-none mt-1">0.00</div>
+              </div>
+              <button id="btn-save-score" type="button" class="px-5 py-3 rounded-xl bg-white hover:bg-blue-50 text-blue-800 text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
+                Lưu vào Bảng điểm
+              </button>
             </div>
           </div>
+
+          <!-- Card 2: Chi tiết & Sửa nhanh từng câu -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                Chi tiết bài làm (Chạm để sửa tay)
+              </h2>
+              <button id="btn-clear-detected" type="button" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition">Xóa trắng</button>
+            </div>
+
+            <!-- Phần I: 12 câu -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-slate-700">Phần I — Trắc nghiệm nhiều phương án (Câu 1 – Câu 12)</div>
+              <div id="grade-p1-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5"></div>
+            </div>
+
+            <!-- Phần II: 4 câu Đúng/Sai -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-xs font-bold text-slate-700">Phần II — Trắc nghiệm Đúng / Sai (Câu 13 – Câu 16)</div>
+              <div id="grade-p2-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khung nhận diện phiếu OMR (8 góc) ở dưới cùng -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              <h2 class="text-sm font-extrabold text-slate-900">Khung nhận diện phiếu OMR (8 góc)</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-redetect-corners" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
+                Tự bắt 8 góc
+              </button>
+              <button id="btn-regrade-now" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                Chấm lại
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas hiển thị ảnh phiếu -->
+          <div id="canvas-wrapper" class="relative max-w-3xl mx-auto w-full bg-slate-900/5 border-2 border-dashed border-slate-200 rounded-2xl overflow-hidden min-h-[300px] sm:min-h-[420px] flex items-center justify-center">
+            <div id="canvas-empty-state" class="p-8 text-center space-y-2 max-w-xs">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <p class="text-sm font-bold text-slate-700">Chưa có ảnh phiếu bài làm</p>
+              <p class="text-xs text-slate-500">Kéo 8 điểm tròn màu xanh trên ảnh (nếu lệch) để khớp đúng 8 ô vuông đen định vị.</p>
+            </div>
+            <canvas id="omr-canvas" class="hidden"></canvas>
+          </div>
+
+          <!-- Chú thích màu sắc -->
+          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-600">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tô đúng</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Tô sai</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Đáp án đúng</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Điểm kéo góc</span>
+          </div>
+
+          <!-- Bộ hiệu chỉnh độ nhạy (thu gọn) -->
+          <details class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+              <span>Hiệu chỉnh độ nhạy tô đen &amp; vi chỉnh lưới</span>
+              <span class="text-[11px] text-blue-600 font-semibold">Mở rộng</span>
+            </summary>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <div class="flex justify-between font-semibold text-slate-600 mb-1">
+                  <label for="slider-threshold">Độ nhạy tô đen</label>
+                  <span id="val-threshold" class="text-blue-700 font-bold">26%</span>
+                </div>
+                <input id="slider-threshold" type="range" min="10" max="55" step="1" value="26" class="w-full accent-blue-600" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold text-slate-600 mb-1">
+                  <label for="slider-offset-x">Dịch lưới ngang (X)</label>
+                  <span id="val-offset-x" class="text-blue-700 font-bold">0%</span>
+                </div>
+                <input id="slider-offset-x" type="range" min="-6" max="6" step="0.5" value="0" class="w-full accent-blue-600" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold text-slate-600 mb-1">
+                  <label for="slider-offset-y">Dịch lưới dọc (Y)</label>
+                  <span id="val-offset-y" class="text-blue-700 font-bold">0%</span>
+                </div>
+                <input id="slider-offset-y" type="range" min="-6" max="6" step="0.5" value="0" class="w-full accent-blue-600" />
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
