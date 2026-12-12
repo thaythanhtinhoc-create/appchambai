@@ -286,7 +286,7 @@
     </header>
 
     <!-- NỘI DUNG CHÍNH -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5">
 
       <!-- ==================== TAB 1: CHẤM BÀI ==================== -->
       <section id="tab-grade" class="tab-panel space-y-4 animate-fade-in">
@@ -390,25 +390,34 @@
             <!-- Chọn học sinh từ danh sách lớp -->
             <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold text-blue-900">Chọn học sinh lớp <span id="roster-class-label">—</span></span>
-                <span id="roster-progress-badge" class="px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[10px] font-extrabold text-blue-700">Chưa nạp DS</span>
+                <span class="text-[11px] font-extrabold text-blue-900">Chọn nhanh HS lớp <span id="roster-class-label">—</span></span>
+                <span id="roster-progress-badge" class="px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[10px] font-bold text-blue-700">Chưa có DS lớp này</span>
               </div>
-              <input id="input-student-search" type="text" placeholder="Gõ tên hoặc SBD để lọc nhanh..." class="w-full px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="input-student-search" type="text" placeholder="Tìm nhanh theo tên hoặc SBD..." class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <select id="select-student-roster" class="w-full px-2.5 py-2 rounded-lg border border-blue-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">-- Chọn học sinh từ danh sách --</option>
+                <option value="">-- Chọn học sinh (0 HS) --</option>
               </select>
             </div>
 
-            <!-- Nhập tay Họ tên / SBD & Điểm tự luận -->
-            <div class="grid grid-cols-12 gap-2">
-              <div class="col-span-8">
-                <label for="input-student-name" class="block text-[11px] font-bold text-slate-600 mb-1">Họ tên / SBD học sinh</label>
-                <input id="input-student-name" type="text" placeholder="VD: 01 - Nguyễn Văn An" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <!-- Nhập tay Họ tên / SBD -->
+            <div>
+              <label for="input-student-name" class="block text-[11px] font-bold text-slate-600 mb-1">Họ tên / SBD học sinh</label>
+              <input id="input-student-name" type="text" placeholder="VD: 01 - Nguyễn Văn An" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+
+            <!-- Chọn nhanh điểm Tự luận bằng Checkbox thang điểm -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-slate-700">Điểm Tự luận (Chọn nhanh)</span>
+                <div class="flex items-center gap-1.5">
+                  <label class="essay-chk-label inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-blue-500 bg-blue-100 text-blue-900 ring-1 ring-blue-300 text-[11px] font-extrabold cursor-pointer select-none transition">
+                    <input type="checkbox" class="essay-score-chk w-3.5 h-3.5 rounded accent-blue-600 cursor-pointer" value="0" checked />
+                    <span>0đ</span>
+                  </label>
+                  <input id="input-essay-score" type="number" min="0" max="10" step="0.25" value="0" title="Nhập điểm tự luận tùy chỉnh" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-center text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
               </div>
-              <div class="col-span-4">
-                <label for="input-essay-score" class="block text-[11px] font-bold text-slate-600 mb-1">Tự luận (0–3)</label>
-                <input id="input-essay-score" type="number" min="0" max="10" step="0.25" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-extrabold text-blue-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
+              <div id="essay-score-checkboxes" class="grid grid-cols-4 gap-1.5"></div>
             </div>
 
             <!-- Nút lưu bài -->
@@ -482,10 +491,10 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
               <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                <span>Độ nhạy tô chì (Ngưỡng đen)</span>
-                <span id="val-threshold" class="text-blue-700">0.26</span>
+                <span>Độ nhạy tô chì / bút bi (Ngưỡng)</span>
+                <span id="val-threshold" class="text-blue-700">0.22</span>
               </div>
-              <input id="slider-threshold" type="range" min="0.12" max="0.50" step="0.02" value="0.26" class="w-full" />
+              <input id="slider-threshold" type="range" min="0.10" max="0.48" step="0.02" value="0.22" class="w-full" />
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
               <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
@@ -963,7 +972,7 @@ function doPost(e) {
         geminiResolvedModel: '', // model gần nhất chạy thành công
         sheetsUrl: '',
         sheetsAutoSync: false,
-        threshold: 0.26,
+        threshold: 0.22,
         offsetX: 0,
         offsetY: 0
       };
@@ -1484,84 +1493,182 @@ function doPost(e) {
       }
 
       function getCurrentExamKey() {
-        return examKeys[appConfig.activeExamCode] || examKeys[Object.keys(examKeys)[0]];
+        const code = appConfig.activeExamCode;
+        if (!examKeys[code]) {
+          const first = Object.keys(examKeys)[0];
+          if (first) {
+            appConfig.activeExamCode = first;
+          } else {
+            examKeys['Đề 1'] = {
+              p1: [...DEFAULT_P1_KEY],
+              p2: DEFAULT_P2_KEY.map((r) => [...r])
+            };
+            appConfig.activeExamCode = 'Đề 1';
+          }
+        }
+        return examKeys[appConfig.activeExamCode];
       }
 
       function renderExamKeyEditors() {
-        const code = document.getElementById('cfg-exam-code-select').value || appConfig.activeExamCode;
-        const keyObj = examKeys[code];
-        if (!keyObj) return;
+        const keyObj = getCurrentExamKey();
+        const modeSel = document.getElementById('cfg-p2-scoring-mode');
+        if (modeSel) modeSel.value = appConfig.p2ScoringMode || 'linear';
 
-        document.getElementById('cfg-p2-scoring-mode').value = appConfig.p2ScoringMode || 'linear';
-        document.getElementById('cfg-quick-p1').value = keyObj.p1.join('');
-        document.getElementById('cfg-quick-p2').value = keyObj.p2.map((r) => r.join('')).join('');
+        const q1Inp = document.getElementById('cfg-quick-p1');
+        if (q1Inp) q1Inp.value = keyObj.p1.join('');
+        const q2Inp = document.getElementById('cfg-quick-p2');
+        if (q2Inp) q2Inp.value = keyObj.p2.map((r) => r.join('')).join('');
 
-        // Phần I editor
+        // Lưới chỉnh đáp án Phần I (Câu 1 - 12)
         const p1Wrap = document.getElementById('cfg-p1-editor');
-        p1Wrap.innerHTML = '';
-        for (let i = 0; i < 12; i++) {
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200';
-          row.innerHTML = `<span class="text-xs font-extrabold text-slate-700 w-11">Câu ${i + 1}</span>`;
-          const btns = document.createElement('div');
-          btns.className = 'flex items-center gap-1';
-          ['A', 'B', 'C', 'D'].forEach((opt) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            const active = keyObj.p1[i] === opt;
-            b.className = active
-              ? 'w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-extrabold shadow-xs'
-              : 'w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-blue-50 text-xs font-bold';
-            b.textContent = opt;
-            b.addEventListener('click', () => {
-              keyObj.p1[i] = opt;
-              saveExamKeys();
-              renderExamKeyEditors();
-              recalculateAndRenderGradeUI();
-            });
-            btns.appendChild(b);
-          });
-          row.appendChild(btns);
-          p1Wrap.appendChild(row);
-        }
-
-        // Phần II editor
-        const p2Wrap = document.getElementById('cfg-p2-editor');
-        p2Wrap.innerHTML = '';
-        const letters = ['a', 'b', 'c', 'd'];
-        for (let q = 0; q < 4; q++) {
-          const card = document.createElement('div');
-          card.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
-          card.innerHTML = `<p class="text-xs font-extrabold text-blue-900">Câu ${13 + q}</p>`;
-          for (let sub = 0; sub < 4; sub++) {
-            const line = document.createElement('div');
-            line.className = 'flex items-center justify-between';
-            line.innerHTML = `<span class="text-xs font-bold text-slate-600">Ý ${letters[sub]})</span>`;
+        if (p1Wrap) {
+          p1Wrap.innerHTML = '';
+          for (let i = 0; i < 12; i++) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200';
+            row.innerHTML = `<span class="text-xs font-extrabold text-slate-700 w-10">C.${i + 1}</span>`;
             const grp = document.createElement('div');
-            grp.className = 'flex items-center gap-1.5';
-            ['Đ', 'S'].forEach((val) => {
-              const b = document.createElement('button');
-              b.type = 'button';
-              const active = keyObj.p2[q][sub] === val;
-              b.className = active
-                ? (val === 'Đ'
-                    ? 'px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold'
-                    : 'px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-extrabold')
-                : 'px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-blue-50 text-xs font-bold';
-              b.textContent = val === 'Đ' ? 'Đúng' : 'Sai';
-              b.addEventListener('click', () => {
-                keyObj.p2[q][sub] = val;
+            grp.className = 'flex items-center gap-1';
+            ['A', 'B', 'C', 'D'].forEach((opt) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const active = keyObj.p1[i] === opt;
+              btn.className = active
+                ? 'w-6 h-6 rounded-full bg-blue-600 text-white text-[11px] font-extrabold shadow-xs transition'
+                : 'w-6 h-6 rounded-full bg-white border border-slate-300 text-slate-600 hover:border-blue-400 text-[11px] font-bold transition';
+              btn.textContent = opt;
+              btn.addEventListener('click', () => {
+                keyObj.p1[i] = opt;
                 saveExamKeys();
                 renderExamKeyEditors();
                 recalculateAndRenderGradeUI();
+                renderOmrCanvas();
               });
-              grp.appendChild(b);
+              grp.appendChild(btn);
             });
-            line.appendChild(grp);
-            card.appendChild(line);
+            row.appendChild(grp);
+            p1Wrap.appendChild(row);
           }
-          p2Wrap.appendChild(card);
         }
+
+        // Lưới chỉnh đáp án Phần II (Câu 13 - 16)
+        const p2Wrap = document.getElementById('cfg-p2-editor');
+        if (p2Wrap) {
+          p2Wrap.innerHTML = '';
+          const letters = ['a', 'b', 'c', 'd'];
+          for (let q = 0; q < 4; q++) {
+            const card = document.createElement('div');
+            card.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5';
+            card.innerHTML = `<p class="text-xs font-extrabold text-blue-900">Câu ${13 + q}</p>`;
+            for (let sub = 0; sub < 4; sub++) {
+              const line = document.createElement('div');
+              line.className = 'flex items-center justify-between py-0.5';
+              line.innerHTML = `<span class="text-xs font-bold text-slate-600">${letters[sub]})</span>`;
+              const grp = document.createElement('div');
+              grp.className = 'flex items-center gap-1.5';
+              ['Đ', 'S'].forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = keyObj.p2[q][sub] === opt;
+                btn.className = active
+                  ? 'px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-[11px] font-extrabold shadow-xs transition'
+                  : 'px-2.5 py-0.5 rounded-lg bg-white border border-slate-300 text-slate-600 hover:border-blue-400 text-[11px] font-bold transition';
+                btn.textContent = opt === 'Đ' ? 'Đúng' : 'Sai';
+                btn.addEventListener('click', () => {
+                  keyObj.p2[q][sub] = opt;
+                  saveExamKeys();
+                  renderExamKeyEditors();
+                  recalculateAndRenderGradeUI();
+                  renderOmrCanvas();
+                });
+                grp.appendChild(btn);
+              });
+              line.appendChild(grp);
+              card.appendChild(line);
+            }
+            p2Wrap.appendChild(card);
+          }
+        }
+      }
+
+      // ==================== CHỌN NHANH ĐIỂM TỰ LUẬN (CHECKBOX THANG ĐIỂM) ====================
+      const ESSAY_SCORE_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3];
+
+      function formatEssayStepLabel(val) {
+        return Number.isInteger(val) ? `${val}.0` : String(val);
+      }
+
+      function setEssayScore(val) {
+        const num = Number.isFinite(val) && val >= 0 ? Math.round(val * 100) / 100 : 0;
+        const inp = document.getElementById('input-essay-score');
+        if (inp) inp.value = String(num);
+        syncEssayScoreCheckboxes();
+        recalculateAndRenderGradeUI();
+      }
+
+      function syncEssayScoreCheckboxes() {
+        const inp = document.getElementById('input-essay-score');
+        const currentVal = inp ? parseFloat(inp.value) : 0;
+        const normalized = Number.isFinite(currentVal) ? Math.round(currentVal * 100) / 100 : 0;
+
+        document.querySelectorAll('.essay-score-chk').forEach((chk) => {
+          const v = Math.round(parseFloat(chk.value) * 100) / 100;
+          const isMatch = Math.abs(v - normalized) < 0.001;
+          chk.checked = isMatch;
+          const lbl = chk.closest('.essay-chk-label');
+          if (lbl) {
+            if (v === 0) {
+              lbl.className = isMatch
+                ? 'essay-chk-label inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-blue-500 bg-blue-100 text-blue-900 ring-1 ring-blue-300 text-[11px] font-extrabold cursor-pointer select-none transition'
+                : 'essay-chk-label inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-blue-50 text-slate-600 text-[11px] font-bold cursor-pointer select-none transition';
+            } else {
+              lbl.className = isMatch
+                ? 'essay-chk-label flex items-center justify-center gap-1.5 py-1.5 px-1.5 rounded-lg border border-blue-500 bg-blue-100 text-blue-900 ring-1 ring-blue-300 text-xs font-extrabold cursor-pointer select-none transition'
+                : 'essay-chk-label flex items-center justify-center gap-1.5 py-1.5 px-1.5 rounded-lg border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/60 text-slate-700 text-xs font-bold cursor-pointer select-none transition';
+            }
+          }
+        });
+      }
+
+      function renderEssayScoreCheckboxes() {
+        const container = document.getElementById('essay-score-checkboxes');
+        if (!container) return;
+        container.innerHTML = '';
+
+        ESSAY_SCORE_STEPS.forEach((step) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'essay-chk-label flex items-center justify-center gap-1.5 py-1.5 px-1.5 rounded-lg border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/60 text-slate-700 text-xs font-bold cursor-pointer select-none transition';
+
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.value = String(step);
+          chk.className = 'essay-score-chk w-3.5 h-3.5 rounded accent-blue-600 cursor-pointer';
+          chk.addEventListener('change', () => {
+            if (chk.checked) {
+              setEssayScore(step);
+            } else {
+              setEssayScore(0);
+            }
+          });
+
+          const span = document.createElement('span');
+          span.textContent = formatEssayStepLabel(step);
+
+          lbl.appendChild(chk);
+          lbl.appendChild(span);
+          container.appendChild(lbl);
+        });
+
+        // Gắn sự kiện cho checkbox 0đ
+        const zeroChk = document.querySelector('.essay-score-chk[value="0"]');
+        if (zeroChk && !zeroChk.dataset.bound) {
+          zeroChk.dataset.bound = '1';
+          zeroChk.addEventListener('change', () => {
+            setEssayScore(0);
+          });
+        }
+
+        syncEssayScoreCheckboxes();
       }
 
       // ==================== TÍNH ĐIỂM & HIỂN THỊ CHI TIẾT BÀI LÀM ====================
@@ -2085,20 +2192,21 @@ function doPost(e) {
       function getP1BubbleNormCoords(qIdx, optIdx) {
         const block = Math.floor(qIdx / 4);
         const row = qIdx % 4;
+        // Hiệu chuẩn khớp chính xác mẫu phiếu Phần I (3 khung x 4 câu) theo tâm 4 ô vuông định vị
         const blockStartsU = [0.135, 0.468, 0.800];
-        const optStepU = 0.0495;
-        const rowUs = blockStartsU[block] + optIdx * optStepU;
-        const rowVs = [0.245, 0.445, 0.645, 0.845];
+        const optStepU = 0.051;
+        const rowVs = [0.268, 0.470, 0.673, 0.876];
         return {
-          u: rowUs + appConfig.offsetX,
+          u: blockStartsU[block] + optIdx * optStepU + appConfig.offsetX,
           v: rowVs[row] + appConfig.offsetY
         };
       }
 
       function getP2BubbleNormCoords(qIdx, subIdx, optIdx) {
-        const blockStartsU = [0.115, 0.365, 0.616, 0.866];
-        const optStepU = 0.074;
-        const rowVs = [0.365, 0.550, 0.735, 0.915];
+        // Hiệu chuẩn khớp chính xác mẫu phiếu Phần II (Câu 13 - 16) theo tâm 4 ô vuông định vị
+        const blockStartsU = [0.118, 0.368, 0.616, 0.866];
+        const optStepU = 0.076;
+        const rowVs = [0.363, 0.554, 0.744, 0.932];
         return {
           u: blockStartsU[qIdx] + optIdx * optStepU + appConfig.offsetX,
           v: rowVs[subIdx] + appConfig.offsetY
@@ -2106,9 +2214,10 @@ function doPost(e) {
       }
 
       function autoDetectEightCorners(img) {
-        const workW = 800;
+        // Chuẩn hóa kích thước xử lý giữ nguyên tỷ lệ khung hình
+        const workW = 900;
         const scale = workW / img.naturalWidth;
-        const workH = Math.round(img.naturalHeight * scale);
+        const workH = Math.max(200, Math.round(img.naturalHeight * scale));
         const off = document.createElement('canvas');
         off.width = workW;
         off.height = workH;
@@ -2116,25 +2225,55 @@ function doPost(e) {
         ctx.drawImage(img, 0, 0, workW, workH);
         const imgData = ctx.getImageData(0, 0, workW, workH).data;
 
+        // 1. Tạo ảnh xám & ảnh tích phân (Integral Image) để phân ngưỡng thích nghi theo vùng sáng cục bộ
         const gray = new Uint8Array(workW * workH);
-        let sum = 0;
-        for (let i = 0; i < workW * workH; i++) {
-          const g = (imgData[i * 4] * 77 + imgData[i * 4 + 1] * 150 + imgData[i * 4 + 2] * 29) >> 8;
-          gray[i] = g;
-          sum += g;
-        }
-        const mean = sum / (workW * workH);
-        const darkThresh = Math.min(135, Math.max(75, mean * 0.52));
+        const stride = workW + 1;
+        const intImg = new Float64Array(stride * (workH + 1));
 
+        for (let y = 0; y < workH; y++) {
+          let rowSum = 0;
+          const yOff = y * workW;
+          const iCur = (y + 1) * stride;
+          const iPrev = y * stride;
+          for (let x = 0; x < workW; x++) {
+            const p = (yOff + x) * 4;
+            const g = (imgData[p] * 77 + imgData[p + 1] * 150 + imgData[p + 2] * 29) >> 8;
+            gray[yOff + x] = g;
+            rowSum += g;
+            intImg[iCur + x + 1] = intImg[iPrev + x + 1] + rowSum;
+          }
+        }
+
+        const getBoxMean = (x0, y0, x1, y1) => {
+          const ax = Math.max(0, x0), ay = Math.max(0, y0);
+          const bx = Math.min(workW - 1, x1), by = Math.min(workH - 1, y1);
+          const cnt = (bx - ax + 1) * (by - ay + 1);
+          if (cnt <= 0) return 255;
+          const sum = intImg[(by + 1) * stride + (bx + 1)]
+            - intImg[ay * stride + (bx + 1)]
+            - intImg[(by + 1) * stride + ax]
+            + intImg[ay * stride + ax];
+          return sum / cnt;
+        };
+
+        // 2. Nhị phân hóa thích nghi: chống bóng râm, chụp thiếu sáng, lóa đèn trên ảnh điện thoại
+        const rad = Math.max(18, Math.round(workW * 0.032));
         const bin = new Uint8Array(workW * workH);
-        for (let i = 0; i < workW * workH; i++) {
-          bin[i] = gray[i] < darkThresh ? 1 : 0;
+        for (let y = 0; y < workH; y++) {
+          const yOff = y * workW;
+          for (let x = 0; x < workW; x++) {
+            const localMean = getBoxMean(x - rad, y - rad, x + rad, y + rad);
+            const delta = Math.max(18, Math.min(36, localMean * 0.18));
+            const g = gray[yOff + x];
+            bin[yOff + x] = (g < localMean - delta && g < 175) ? 1 : 0;
+          }
         }
 
+        // 3. Tách các khối liên thông & chấm điểm "độ vuông" để loại bỏ ô tròn đã tô và chữ in
         const visited = new Uint8Array(workW * workH);
-        const squares = [];
-        const minSide = Math.max(6, Math.round(workW * 0.008));
-        const maxSide = Math.round(workW * 0.045);
+        const candidates = [];
+        const minSide = Math.max(6, Math.round(workW * 0.009));
+        const maxSide = Math.round(workW * 0.055);
         const queue = new Int32Array(workW * workH);
 
         for (let y = 2; y < workH - 2; y++) {
@@ -2167,89 +2306,241 @@ function doPost(e) {
             const bh = maxY - minY + 1;
             const aspect = bw / bh;
             const fillRatio = area / (bw * bh);
-            if (bw >= minSide && bw <= maxSide && bh >= minSide && bh <= maxSide &&
-                aspect >= 0.65 && aspect <= 1.5 && fillRatio >= 0.62) {
-              squares.push({
-                x: (minX + maxX) / 2 / workW,
-                y: (minY + maxY) / 2 / workH,
-                size: (bw + bh) / 2 / workW,
-                fill: fillRatio
-              });
+            if (bw < minSide || bw > maxSide || bh < minSide || bh > maxSide) continue;
+            if (aspect < 0.65 || aspect > 1.55 || fillRatio < 0.66) continue;
+
+            // Kiểm tra 4 góc của khung bao: ô vuông đen có cả 4 góc tối, ô tròn tô có 4 góc ngoài màu trắng
+            const cw = Math.max(2, Math.floor(bw * 0.28));
+            const ch = Math.max(2, Math.floor(bh * 0.28));
+            const cornerBoxes = [
+              [minX, minY, minX + cw - 1, minY + ch - 1],
+              [maxX - cw + 1, minY, maxX, minY + ch - 1],
+              [minX, maxY - ch + 1, minX + cw - 1, maxY],
+              [maxX - cw + 1, maxY - ch + 1, maxX, maxY]
+            ];
+            let cornerDark = 0, cornerTotal = 0;
+            for (let c = 0; c < 4; c++) {
+              const [cx0, cy0, cx1, cy1] = cornerBoxes[c];
+              for (let py = cy0; py <= cy1; py++) {
+                const pOff = py * workW;
+                for (let px = cx0; px <= cx1; px++) {
+                  cornerDark += bin[pOff + px];
+                  cornerTotal++;
+                }
+              }
+            }
+            const cornerFill = cornerTotal > 0 ? cornerDark / cornerTotal : 0;
+            if (cornerFill < 0.44) continue;
+
+            // Kiểm tra viền trắng cách ly xung quanh ô vuông định vị (tránh dính khung bảng hoặc chữ)
+            const pad = Math.max(2, Math.round(Math.min(bw, bh) * 0.22));
+            const rx0 = Math.max(0, minX - pad), rx1 = Math.min(workW - 1, maxX + pad);
+            const ry0 = Math.max(0, minY - pad), ry1 = Math.min(workH - 1, maxY + pad);
+            let ringWhite = 0, ringTotal = 0;
+            for (let py = ry0; py <= ry1; py++) {
+              const pOff = py * workW;
+              for (let px = rx0; px <= rx1; px++) {
+                if (px >= minX - 1 && px <= maxX + 1 && py >= minY - 1 && py <= maxY + 1) continue;
+                if (!bin[pOff + px]) ringWhite++;
+                ringTotal++;
+              }
+            }
+            const borderWhite = ringTotal > 0 ? ringWhite / ringTotal : 0;
+            if (borderWhite < 0.60) continue;
+
+            candidates.push({
+              cx: (minX + maxX) / 2,
+              cy: (minY + maxY) / 2,
+              x: (minX + maxX) / 2 / workW,
+              y: (minY + maxY) / 2 / workH,
+              size: (bw + bh) / 2,
+              fillRatio,
+              cornerFill,
+              squareScore: fillRatio * 0.45 + cornerFill * 0.40 + borderWhite * 0.15
+            });
+          }
+        }
+
+        // 4. Tạo tất cả cặp Trái - Phải hợp lệ (theo tọa độ pixel đẳng hướng để bất biến theo cắt ảnh)
+        const leftCands = candidates.filter((c) => c.x < 0.38);
+        const rightCands = candidates.filter((c) => c.x > 0.62);
+        const rawPairs = [];
+
+        for (let i = 0; i < leftCands.length; i++) {
+          const L = leftCands[i];
+          for (let j = 0; j < rightCands.length; j++) {
+            const R = rightCands[j];
+            const dx = R.cx - L.cx;
+            if (dx < workW * 0.45) continue;
+            const dy = Math.abs(R.cy - L.cy);
+            if (dy > dx * 0.15) continue; // Cho phép chụp nghiêng tới ~8.5 độ
+            const sizeRatio = Math.max(L.size, R.size) / Math.max(1, Math.min(L.size, R.size));
+            if (sizeRatio > 1.8) continue;
+            const avgSize = (L.size + R.size) / 2;
+            const sizeNorm = avgSize / dx;
+            if (sizeNorm < 0.009 || sizeNorm > 0.055) continue;
+
+            rawPairs.push({
+              L,
+              R,
+              y: (L.cy + R.cy) / 2,
+              w: dx,
+              midX: (L.cx + R.cx) / 2,
+              avgSize,
+              score: (L.squareScore + R.squareScore) / 2
+            });
+          }
+        }
+
+        // Giữ tối đa 18 cặp tốt nhất (ưu tiên vuông sắc nét & nằm ngoài cùng)
+        rawPairs.sort((a, b) => (b.score * 0.65 + (b.w / workW) * 0.35) - (a.score * 0.65 + (a.w / workW) * 0.35));
+        const pairs = rawPairs.slice(0, 18).sort((a, b) => a.y - b.y);
+
+        // 5. So khớp chòm sao 4 cặp (8 ô vuông định vị) theo tỷ lệ chuẩn của mẫu phiếu Trường THCS Phú Định
+        // Tỷ lệ đo thực tế: H1/W1 ≈ 0.172, Gap/W1 ≈ 0.100, W2/W1 ≈ 0.946, H2/W1 ≈ 0.193
+        let bestQuad = null;
+        let bestQuadScore = -Infinity;
+
+        for (let a = 0; a < pairs.length; a++) {
+          const p1T = pairs[a];
+          for (let b = a + 1; b < pairs.length; b++) {
+            const p1B = pairs[b];
+            if (p1T.L === p1B.L || p1T.R === p1B.R) continue;
+            const W1 = (p1T.w + p1B.w) / 2;
+            const H1 = p1B.y - p1T.y;
+            const rH1 = H1 / W1;
+            if (rH1 < 0.10 || rH1 > 0.28) continue;
+            if (Math.abs(p1T.w - p1B.w) / W1 > 0.12) continue;
+            if (Math.abs(p1T.L.cx - p1B.L.cx) / W1 > 0.09) continue;
+            if (Math.abs(p1T.R.cx - p1B.R.cx) / W1 > 0.09) continue;
+
+            for (let c = b + 1; c < pairs.length; c++) {
+              const p2T = pairs[c];
+              if (p2T.L === p1B.L || p2T.R === p1B.R) continue;
+              const G = p2T.y - p1B.y;
+              const rG = G / W1;
+              if (rG < 0.04 || rG > 0.22) continue;
+
+              for (let d = c + 1; d < pairs.length; d++) {
+                const p2B = pairs[d];
+                if (p2B.L === p2T.L || p2B.R === p2T.R) continue;
+                const W2 = (p2T.w + p2B.w) / 2;
+                const H2 = p2B.y - p2T.y;
+                const rW2 = W2 / W1;
+                const rH2 = H2 / W1;
+                if (rW2 < 0.82 || rW2 > 1.08) continue;
+                if (rH2 < 0.11 || rH2 > 0.30) continue;
+                if (Math.abs(p2T.w - p2B.w) / W2 > 0.12) continue;
+                if (Math.abs(p2T.L.cx - p2B.L.cx) / W1 > 0.09) continue;
+                if (Math.abs(p2T.R.cx - p2B.R.cx) / W1 > 0.09) continue;
+                if (Math.abs(p2T.midX - p1T.midX) / W1 > 0.07) continue;
+
+                const sizes = [p1T.avgSize, p1B.avgSize, p2T.avgSize, p2B.avgSize];
+                if (Math.max(...sizes) / Math.max(1, Math.min(...sizes)) > 1.9) continue;
+
+                const geoErr = Math.abs(rH1 - 0.172) * 3.2
+                  + Math.abs(rG - 0.100) * 2.5
+                  + Math.abs(rW2 - 0.946) * 2.8
+                  + Math.abs(rH2 - 0.193) * 3.0
+                  + (Math.abs(p1T.w - p1B.w) + Math.abs(p2T.w - p2B.w)) / W1;
+                const avgQuality = (p1T.score + p1B.score + p2T.score + p2B.score) / 4;
+                const spanBonus = (W1 / workW) * 0.45;
+                const totalScore = avgQuality * 2.0 + spanBonus - geoErr;
+
+                if (totalScore > bestQuadScore) {
+                  bestQuadScore = totalScore;
+                  bestQuad = [p1T, p1B, p2T, p2B];
+                }
+              }
             }
           }
         }
 
-        const leftCandidates = squares.filter((s) => s.x < 0.32).sort((a, b) => a.y - b.y);
-        const rightCandidates = squares.filter((s) => s.x > 0.68).sort((a, b) => a.y - b.y);
-
-        const pairs = [];
-        const usedRight = new Set();
-        leftCandidates.forEach((L) => {
-          let bestIdx = -1, bestDy = 0.045;
-          rightCandidates.forEach((R, idx) => {
-            if (usedRight.has(idx)) return;
-            const dy = Math.abs(L.y - R.y);
-            if (dy < bestDy && (R.x - L.x) > 0.45) {
-              bestDy = dy;
-              bestIdx = idx;
-            }
-          });
-          if (bestIdx !== -1) {
-            usedRight.add(bestIdx);
-            pairs.push({ L, R, y: (L.y + rightCandidates[bestIdx].y) / 2 });
-          }
-        });
-
-        pairs.sort((a, b) => a.y - b.y);
-
-        if (pairs.length >= 4) {
-          const p = pairs.slice(0, 4);
+        if (bestQuad) {
+          const [p1T, p1B, p2T, p2B] = bestQuad;
           currentCorners = {
             p1: [
-              { x: p[0].L.x, y: p[0].L.y },
-              { x: p[0].R.x, y: p[0].R.y },
-              { x: p[1].R.x, y: p[1].R.y },
-              { x: p[1].L.x, y: p[1].L.y }
+              { x: p1T.L.x, y: p1T.L.y },
+              { x: p1T.R.x, y: p1T.R.y },
+              { x: p1B.R.x, y: p1B.R.y },
+              { x: p1B.L.x, y: p1B.L.y }
             ],
             p2: [
-              { x: p[2].L.x, y: p[2].L.y },
-              { x: p[2].R.x, y: p[2].R.y },
-              { x: p[3].R.x, y: p[3].R.y },
-              { x: p[3].L.x, y: p[3].L.y }
+              { x: p2T.L.x, y: p2T.L.y },
+              { x: p2T.R.x, y: p2T.R.y },
+              { x: p2B.R.x, y: p2B.R.y },
+              { x: p2B.L.x, y: p2B.L.y }
             ]
           };
           return { found: 8, exact: true };
         }
 
-        if (pairs.length >= 2) {
-          const p0 = pairs[0];
-          const p1 = pairs[1];
-          const h1 = Math.max(0.06, p1.y - p0.y);
-          const p1Corners = [
-            { x: p0.L.x, y: p0.L.y },
-            { x: p0.R.x, y: p0.R.y },
-            { x: p1.R.x, y: p1.R.y },
-            { x: p1.L.x, y: p1.L.y }
-          ];
-          const gap = h1 * 0.52;
-          const h2 = h1 * 1.15;
-          const p2Corners = pairs.length === 3
-            ? [
-                { x: pairs[2].L.x, y: pairs[2].L.y },
-                { x: pairs[2].R.x, y: pairs[2].R.y },
-                { x: pairs[2].R.x, y: Math.min(0.95, pairs[2].R.y + h2) },
-                { x: pairs[2].L.x, y: Math.min(0.95, pairs[2].L.y + h2) }
-              ]
-            : [
-                { x: p1.L.x + 0.02, y: Math.min(0.82, p1.L.y + gap) },
-                { x: p1.R.x - 0.02, y: Math.min(0.82, p1.R.y + gap) },
-                { x: p1.R.x - 0.02, y: Math.min(0.96, p1.R.y + gap + h2) },
-                { x: p1.L.x + 0.02, y: Math.min(0.96, p1.L.y + gap + h2) }
-              ];
-          currentCorners = { p1: p1Corners, p2: p2Corners };
-          return { found: pairs.length * 2, exact: false };
+        // 6. Dự phòng thông minh khi 1-2 góc bị che khuất: tìm 1 khung (4 góc) chuẩn nhất và suy bù khung còn lại
+        let bestRect = null;
+        let bestRectScore = -Infinity;
+        for (let a = 0; a < pairs.length; a++) {
+          for (let b = a + 1; b < pairs.length; b++) {
+            const pT = pairs[a], pB = pairs[b];
+            if (pT.L === pB.L || pT.R === pB.R) continue;
+            const W = (pT.w + pB.w) / 2;
+            const H = pB.y - pT.y;
+            const rH = H / W;
+            if (rH < 0.11 || rH > 0.28) continue;
+            if (Math.abs(pT.w - pB.w) / W > 0.12) continue;
+            if (Math.abs(pT.L.cx - pB.L.cx) / W > 0.09) continue;
+            if (Math.abs(pT.R.cx - pB.R.cx) / W > 0.09) continue;
+
+            const score = (pT.score + pB.score) + (W / workW) * 0.5 - Math.abs(rH - 0.176) * 2.5;
+            if (score > bestRectScore) {
+              bestRectScore = score;
+              bestRect = { pT, pB, W, H };
+            }
+          }
         }
 
+        if (bestRect) {
+          const { pT, pB, W, H } = bestRect;
+          const isUpperHalf = (pT.y / workH) < 0.42;
+          const insetX = (W * 0.027) / workW;
+          const gapY = (W * 0.100) / workH;
+          const h2Y = (W * 0.193) / workH;
+          const h1Y = (W * 0.172) / workH;
+
+          if (isUpperHalf) {
+            currentCorners = {
+              p1: [
+                { x: pT.L.x, y: pT.L.y },
+                { x: pT.R.x, y: pT.R.y },
+                { x: pB.R.x, y: pB.R.y },
+                { x: pB.L.x, y: pB.L.y }
+              ],
+              p2: [
+                { x: Math.min(0.95, pB.L.x + insetX), y: Math.min(0.82, pB.L.y + gapY) },
+                { x: Math.max(0.05, pB.R.x - insetX), y: Math.min(0.82, pB.R.y + gapY) },
+                { x: Math.max(0.05, pB.R.x - insetX), y: Math.min(0.98, pB.R.y + gapY + h2Y) },
+                { x: Math.min(0.95, pB.L.x + insetX), y: Math.min(0.98, pB.L.y + gapY + h2Y) }
+              ]
+            };
+          } else {
+            currentCorners = {
+              p1: [
+                { x: Math.max(0.02, pT.L.x - insetX), y: Math.max(0.02, pT.L.y - gapY - h1Y) },
+                { x: Math.min(0.98, pT.R.x + insetX), y: Math.max(0.02, pT.R.y - gapY - h1Y) },
+                { x: Math.min(0.98, pT.R.x + insetX), y: Math.max(0.06, pT.R.y - gapY) },
+                { x: Math.max(0.02, pT.L.x - insetX), y: Math.max(0.06, pT.L.y - gapY) }
+              ],
+              p2: [
+                { x: pT.L.x, y: pT.L.y },
+                { x: pT.R.x, y: pT.R.y },
+                { x: pB.R.x, y: pB.R.y },
+                { x: pB.L.x, y: pB.L.y }
+              ]
+            };
+          }
+          return { found: 4, exact: false };
+        }
+
+        // Khung mặc định cuối cùng (dạng nguyên trang A4)
         currentCorners = {
           p1: [
             { x: 0.128, y: 0.095 },
@@ -2268,31 +2559,59 @@ function doPost(e) {
       }
 
       function measureBubbleDarkness(ctx, w, h, cx, cy, r) {
-        const x0 = Math.max(0, Math.floor(cx - r));
-        const y0 = Math.max(0, Math.floor(cy - r));
-        const x1 = Math.min(w - 1, Math.ceil(cx + r));
-        const y1 = Math.min(h - 1, Math.ceil(cy + r));
+        // Đo độ tô theo tương phản với nền giấy cục bộ + nhạy mực bút bi xanh/đỏ/đen
+        const outerR = Math.max(6, Math.ceil(r * 2.35));
+        const x0 = Math.max(0, Math.floor(cx - outerR));
+        const y0 = Math.max(0, Math.floor(cy - outerR));
+        const x1 = Math.min(w - 1, Math.ceil(cx + outerR));
+        const y1 = Math.min(h - 1, Math.ceil(cy + outerR));
         const bw = x1 - x0 + 1;
         const bh = y1 - y0 + 1;
         if (bw <= 0 || bh <= 0) return 0;
 
         const data = ctx.getImageData(x0, y0, bw, bh).data;
-        const rInner = r * 0.72;
-        const r2 = rInner * rInner;
-        let total = 0, darkSum = 0;
+        const rCore = Math.max(2, r * 0.66); // Lõi trong tránh chạm viền đen của ô tròn in sẵn
+        const rCore2 = rCore * rCore;
+        const rRingIn2 = (r * 1.40) * (r * 1.40);
+        const rRingOut2 = (r * 2.30) * (r * 2.30);
+
+        const coreVals = [];
+        const bgVals = [];
 
         for (let py = y0; py <= y1; py++) {
+          const dy = py - cy;
+          const dy2 = dy * dy;
           for (let px = x0; px <= x1; px++) {
-            const dx = px - cx, dy = py - cy;
-            if (dx * dx + dy * dy <= r2) {
-              const i = ((py - y0) * bw + (px - x0)) * 4;
-              const lum = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
-              darkSum += (255 - lum) / 255;
-              total++;
+            const dx = px - cx;
+            const d2 = dx * dx + dy2;
+            const i = ((py - y0) * bw + (px - x0)) * 4;
+            const R = data[i], G = data[i + 1], B = data[i + 2];
+            const lum = (R * 77 + G * 150 + B * 29) >> 8;
+            // Kết hợp kênh tối nhất min(R,G,B) để mực bút bi xanh/đỏ nổi bật rõ trên nền giấy xám
+            const effLum = 0.45 * Math.min(R, G, B) + 0.55 * lum;
+
+            if (d2 <= rCore2) {
+              coreVals.push(effLum);
+            } else if (d2 >= rRingIn2 && d2 <= rRingOut2) {
+              bgVals.push(effLum);
             }
           }
         }
-        return total > 0 ? darkSum / total : 0;
+
+        if (coreVals.length === 0) return 0;
+        let bgLum = 240;
+        if (bgVals.length > 0) {
+          bgVals.sort((a, b) => a - b);
+          // Lấy phân vị thứ 78 của vòng ngoài làm màu nền giấy sạch (bỏ qua chữ hoặc đường kẻ gần đó)
+          bgLum = bgVals[Math.min(bgVals.length - 1, Math.floor(bgVals.length * 0.78))];
+        }
+
+        coreVals.sort((a, b) => a - b);
+        const coreMean = coreVals.reduce((s, v) => s + v, 0) / coreVals.length;
+        const coreP25 = coreVals[Math.floor(coreVals.length * 0.25)];
+        const coreEff = coreMean * 0.72 + coreP25 * 0.28;
+
+        return Math.max(0, Math.min(1, (bgLum - coreEff) / Math.max(45, bgLum)));
       }
 
       function gradeFromCurrentImageOMR() {
@@ -2315,8 +2634,9 @@ function doPost(e) {
         const p2Width = Math.hypot(p2Px[1].x - p2Px[0].x, p2Px[1].y - p2Px[0].y);
         const r1 = Math.max(4, p1Width * 0.0115);
         const r2 = Math.max(4, p2Width * 0.0125);
-        const thresh = appConfig.threshold || 0.26;
+        const thresh = appConfig.threshold || 0.22;
 
+        // Chấm Phần I: trừ nhiễu nền của 2 phương án trống trong cùng câu để loại bỏ sai số viền in
         const opts1 = ['A', 'B', 'C', 'D'];
         for (let q = 0; q < 12; q++) {
           const scores = [];
@@ -2325,22 +2645,36 @@ function doPost(e) {
             const pt = applyHomography(H1, norm.u, norm.v);
             scores.push(measureBubbleDarkness(ctx, w, h, pt.x, pt.y, r1));
           }
-          const maxVal = Math.max(...scores);
-          const sorted = [...scores].sort((a, b) => b - a);
-          const filled = scores.map((v, i) => (v >= thresh && v >= maxVal * 0.72) ? i : -1).filter((i) => i !== -1);
+          const sortedRaw = [...scores].sort((a, b) => b - a);
+          const emptyBaseline = (sortedRaw[2] + sortedRaw[3]) / 2;
+          const relScores = scores.map((v) => Math.max(0, v - emptyBaseline));
+          const sortedRel = [...relScores].sort((a, b) => b - a);
+          const maxRel = sortedRel[0];
+          const secondRel = sortedRel[1];
+          const filled = relScores
+            .map((v, i) => (v >= thresh && v >= maxRel * 0.58) ? i : -1)
+            .filter((i) => i !== -1);
 
-          if (filled.length === 1 && (sorted[0] - sorted[1] > 0.06 || sorted[0] > thresh + 0.1)) {
+          if (filled.length === 1 && (maxRel - secondRel >= 0.06 || maxRel >= thresh * 1.35)) {
             currentP1Answers[q] = opts1[filled[0]];
             currentP1Multi[q] = false;
           } else if (filled.length > 1) {
-            currentP1Answers[q] = '';
-            currentP1Multi[q] = true;
+            // Nếu 1 ô đậm vượt trội so với ô tẩy xóa mờ thì vẫn nhận ô đậm nhất
+            if (maxRel - secondRel >= 0.16 && secondRel < maxRel * 0.55) {
+              const bestIdx = relScores.indexOf(maxRel);
+              currentP1Answers[q] = opts1[bestIdx];
+              currentP1Multi[q] = false;
+            } else {
+              currentP1Answers[q] = '';
+              currentP1Multi[q] = true;
+            }
           } else {
             currentP1Answers[q] = '';
             currentP1Multi[q] = false;
           }
         }
 
+        // Chấm Phần II: Đúng / Sai theo độ tương phản nền cục bộ
         const opts2 = ['Đ', 'S'];
         for (let q = 0; q < 4; q++) {
           for (let sub = 0; sub < 4; sub++) {
@@ -2350,13 +2684,21 @@ function doPost(e) {
               const pt = applyHomography(H2, norm.u, norm.v);
               scores.push(measureBubbleDarkness(ctx, w, h, pt.x, pt.y, r2));
             }
+            const maxVal = Math.max(scores[0], scores[1]);
+            const minVal = Math.min(scores[0], scores[1]);
             const filled = scores.map((v, i) => v >= thresh ? i : -1).filter((i) => i !== -1);
-            if (filled.length === 1 && Math.abs(scores[0] - scores[1]) > 0.05) {
+
+            if (filled.length === 1 && (maxVal - minVal >= 0.06 || maxVal >= thresh + 0.08)) {
               currentP2Answers[q][sub] = opts2[filled[0]];
               currentP2Multi[q][sub] = false;
             } else if (filled.length === 2) {
-              currentP2Answers[q][sub] = '';
-              currentP2Multi[q][sub] = true;
+              if (maxVal - minVal >= 0.15 && minVal < maxVal * 0.58) {
+                currentP2Answers[q][sub] = opts2[scores[0] >= scores[1] ? 0 : 1];
+                currentP2Multi[q][sub] = false;
+              } else {
+                currentP2Answers[q][sub] = '';
+                currentP2Multi[q][sub] = true;
+              }
             } else {
               currentP2Answers[q][sub] = '';
               currentP2Multi[q][sub] = false;
@@ -2580,10 +2922,12 @@ Quy tắc:
         }
 
         gradeFromCurrentImageOMR();
-        statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold';
+        statusEl.className = detectInfo.exact
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold';
         statusEl.textContent = detectInfo.exact
-          ? `✓ OMR 8 góc: Bắt chuẩn 8/8 điểm định vị (${sourceLabel}).`
-          : `OMR 8 góc: Đã ước lượng khung (${detectInfo.found}/8 góc) — kéo chấm màu phía dưới nếu cần căn lại.`;
+          ? `✓ OMR 8 góc: Bắt chuẩn 8/8 ô vuông định vị (${sourceLabel}).`
+          : `OMR 8 góc: Đã bắt ${detectInfo.found}/8 góc & suy bù khung — kéo chấm màu phía dưới nếu cần căn thêm.`;
       }
 
       // ==================== VẼ CANVAS OMR & KÉO THẢ 8 GÓC ====================
@@ -2721,8 +3065,8 @@ Quy tắc:
         ctx.font = 'bold 19px serif';
         ctx.fillText('I. PHẦN TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN (3,0 điểm)', 125, 82);
 
-        const p1Rect = { x1: 128, y1: 125, x2: 900, y2: 258 };
-        const p2Rect = { x1: 148, y1: 328, x2: 876, y2: 478 };
+        const p1Rect = { x1: 120, y1: 120, x2: 895, y2: 254 };
+        const p2Rect = { x1: 141, y1: 332, x2: 874, y2: 482 };
         const sq = 18;
 
         const markers = [
@@ -2844,6 +3188,7 @@ Quy tắc:
         img.onload = () => {
           document.getElementById('input-student-name').value = '01 - Nguyễn Văn Mẫu';
           document.getElementById('input-essay-score').value = '2.5';
+          syncEssayScoreCheckboxes();
           processLoadedSheetImage(img, 'Phiếu mẫu');
         };
         img.src = c.toDataURL('image/png');
@@ -3228,6 +3573,7 @@ Quy tắc:
         renderAuthAccountDropdown();
         populateExamCodeSelectors();
         renderExamKeyEditors();
+        renderEssayScoreCheckboxes();
         recalculateAndRenderGradeUI();
         updateScanModeButtonsUI();
 
@@ -3447,7 +3793,10 @@ Quy tắc:
         document.getElementById('select-student-roster').addEventListener('change', (e) => {
           if (e.target.value) document.getElementById('input-student-name').value = e.target.value;
         });
-        document.getElementById('input-essay-score').addEventListener('input', recalculateAndRenderGradeUI);
+        document.getElementById('input-essay-score').addEventListener('input', () => {
+          syncEssayScoreCheckboxes();
+          recalculateAndRenderGradeUI();
+        });
 
         document.getElementById('btn-reset-current-sheet').addEventListener('click', () => {
           currentP1Answers = Array(12).fill('');
@@ -3457,6 +3806,7 @@ Quy tắc:
           document.getElementById('input-student-name').value = '';
           document.getElementById('select-student-roster').value = '';
           document.getElementById('input-essay-score').value = '0';
+          syncEssayScoreCheckboxes();
           recalculateAndRenderGradeUI();
           renderOmrCanvas();
           showToast('Đã làm mới phiếu đang chấm.', 'info');
