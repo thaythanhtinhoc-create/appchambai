@@ -662,14 +662,28 @@
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <h2 class="text-base font-extrabold text-slate-900">Cấu hình AI Vision (Gemini)</h2>
-                  <p class="text-[11px] text-slate-500">Đọc đáp án trực tiếp bằng AI, giảm lỗi 8 điểm định vị</p>
+                  <p class="text-[11px] text-slate-500">Hỗ trợ cả khóa mới AQ.... & AIza..., tự chọn model chống lỗi 404</p>
                 </div>
                 <span class="px-2 py-0.5 rounded-full bg-blue-700 text-white text-[10px] font-extrabold uppercase">Admin</span>
               </div>
 
-              <div class="space-y-2">
-                <label for="cfg-gemini-key" class="block text-xs font-bold text-slate-700">Gemini API Key (Google AI Studio)</label>
-                <input id="cfg-gemini-key" type="password" placeholder="Dán mã AIza... (nếu chạy trên Vercel/GitHub)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <div class="space-y-2.5">
+                <div>
+                  <label for="cfg-gemini-key" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key (Google AI Studio)</label>
+                  <input id="cfg-gemini-key" type="password" placeholder="Dán mã AQ.... hoặc AIza..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+
+                <div>
+                  <label for="cfg-gemini-model" class="block text-xs font-bold text-slate-700 mb-1">Mô hình Gemini Vision</label>
+                  <select id="cfg-gemini-model" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="auto">Tự động chọn model khả dụng (Khuyên dùng)</option>
+                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhanh, Miễn phí)</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash (Chính xác cao, Miễn phí)</option>
+                    <option value="gemini-4-hydrogen">gemini-4-hydrogen (Thế hệ mới nhất)</option>
+                    <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định)</option>
+                  </select>
+                </div>
+
                 <div class="grid grid-cols-2 gap-2">
                   <button id="btn-save-ai-key" type="button" class="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">Lưu cấu hình AI</button>
                   <button id="btn-test-ai-key" type="button" class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition">Kiểm tra AI</button>
@@ -818,6 +832,15 @@
         ALL_CLASSES_BY_GRADE['9']
       );
 
+      const GEMINI_FALLBACK_MODELS = [
+        'gemini-3.5-flash-lite',
+        'gemini-3.8-flash',
+        'gemini-4-hydrogen',
+        'gemini-3.6-flash',
+        'gemini-3.1-flash-lite',
+        'gemini-flash-latest'
+      ];
+
       const DEFAULT_ACCOUNTS = [
         {
           id: 'admin',
@@ -936,6 +959,8 @@ function doPost(e) {
         p2ScoringMode: 'linear', // 'linear' (0.25/ý) | 'moet2025'
         scanMode: 'hybrid',      // 'hybrid' | 'ai' | 'omr'
         geminiApiKey: '',
+        geminiModel: 'auto',     // 'auto' | model id
+        geminiResolvedModel: '', // model gần nhất chạy thành công
         sheetsUrl: '',
         sheetsAutoSync: false,
         threshold: 0.26,
@@ -1141,7 +1166,6 @@ function doPost(e) {
           const parsed = raw ? JSON.parse(raw) : null;
           if (Array.isArray(parsed) && parsed.length > 0) {
             appAccounts = parsed;
-            // Đảm bảo tài khoản Admin và 4 giáo viên mặc định luôn tồn tại & đồng bộ lớp mặc định nếu chưa có lớp
             DEFAULT_ACCOUNTS.forEach((def) => {
               const existing = appAccounts.find((a) => a.id === def.id);
               if (!existing) {
@@ -1179,6 +1203,7 @@ function doPost(e) {
         if (!examKeys[appConfig.activeExamCode]) {
           appConfig.activeExamCode = Object.keys(examKeys)[0];
         }
+        if (!appConfig.geminiModel) appConfig.geminiModel = 'auto';
 
         // 4. Danh sách học sinh
         try {
@@ -1298,7 +1323,6 @@ function doPost(e) {
             `Chỉ hiển thị bảng điểm các lớp được phân công (${allowed.length} lớp): <b>${escapeHtml(clsListStr)}</b>`;
         }
 
-        // Khóa nút Xóa toàn bộ danh sách học sinh đối với giáo viên
         const clearRosterBtn = document.getElementById('btn-clear-roster');
         if (clearRosterBtn) {
           if (isAdmin) {
@@ -1711,7 +1735,6 @@ function doPost(e) {
           ['6', '01', 'Hoàng Bảo Ngọc', '9', '9/1']
         ];
         const ws = XLSX.utils.aoa_to_sheet(rows);
-        // Ép định dạng Text cho cột SBD, Khối, Lớp để Excel không đổi 6/1 thành ngày tháng
         Object.keys(ws).forEach((cellRef) => {
           if (cellRef[0] === '!') return;
           ws[cellRef].t = 's';
@@ -1748,7 +1771,6 @@ function doPost(e) {
                 const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
                 if (!rows || rows.length < 2) return;
 
-                // Tìm dòng tiêu đề trong 8 dòng đầu
                 let headerIdx = -1;
                 let colName = -1, colHo = -1, colTen = -1, colSbd = -1, colClass = -1;
                 for (let r = 0; r < Math.min(8, rows.length); r++) {
@@ -1761,7 +1783,7 @@ function doPost(e) {
                     colName = nIdx;
                     colHo = hIdx;
                     colTen = tIdx;
-                    colSbd = rowLower.findIndex((c) => /^(sbd|số\s*báo\s*danh|mã\s*hs|mã\s*học\s*sinh|stt)$/.test(c) && !/^stt$/.test(c));
+                    colSbd = rowLower.findIndex((c) => /^(sbd|số\s*báo\s*danh|mã\s*hs|mã\s*học\s*sinh)$/.test(c));
                     if (colSbd === -1) colSbd = rowLower.findIndex((c) => c.includes('sbd') || c.includes('báo danh') || c.includes('mã hs'));
                     colClass = rowLower.findIndex((c) => /^(lớp|lop|tên\s*lớp|ten\s*lop)$/.test(c) || c.includes('tên lớp'));
                     break;
@@ -2016,7 +2038,6 @@ function doPost(e) {
 
       // ==================== CHẤM PHIẾU: THUẬT TOÁN OMR 8 GÓC + HOMOGRAPHY ====================
       function solveHomography(src, dst) {
-        // Giải hệ phương trình tuyến tính 8x8 tìm ma trận biến đổi phối cảnh H (dst -> src hoặc src -> dst)
         const A = [];
         const b = [];
         for (let i = 0; i < 4; i++) {
@@ -2027,7 +2048,6 @@ function doPost(e) {
           A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
           b.push(v);
         }
-        // Khử Gauss với chọn trụ từng phần
         const n = 8;
         for (let i = 0; i < n; i++) {
           let maxRow = i;
@@ -2062,11 +2082,9 @@ function doPost(e) {
         };
       }
 
-      // Bản đồ tọa độ chuẩn hóa (0..1) bên trong tứ giác 4 ô vuông định vị theo đúng mẫu qq_1.jpg
-      // Phần I: 3 khung x 4 câu (Câu 1-4, Câu 5-8, Câu 9-12), 4 cột A B C D
       function getP1BubbleNormCoords(qIdx, optIdx) {
-        const block = Math.floor(qIdx / 4); // 0, 1, 2
-        const row = qIdx % 4;               // 0..3
+        const block = Math.floor(qIdx / 4);
+        const row = qIdx % 4;
         const blockStartsU = [0.135, 0.468, 0.800];
         const optStepU = 0.0495;
         const rowUs = blockStartsU[block] + optIdx * optStepU;
@@ -2077,7 +2095,6 @@ function doPost(e) {
         };
       }
 
-      // Phần II: 4 khung (Câu 13..16), mỗi khung 4 hàng a..d, 2 cột Đúng / Sai
       function getP2BubbleNormCoords(qIdx, subIdx, optIdx) {
         const blockStartsU = [0.115, 0.365, 0.616, 0.866];
         const optStepU = 0.074;
@@ -2088,7 +2105,6 @@ function doPost(e) {
         };
       }
 
-      // Tự động tìm 8 ô vuông định vị (Connected Components + Bắt bù góc thiếu)
       function autoDetectEightCorners(img) {
         const workW = 800;
         const scale = workW / img.naturalWidth;
@@ -2100,7 +2116,6 @@ function doPost(e) {
         ctx.drawImage(img, 0, 0, workW, workH);
         const imgData = ctx.getImageData(0, 0, workW, workH).data;
 
-        // Ảnh xám & ngưỡng thích nghi cục bộ
         const gray = new Uint8Array(workW * workH);
         let sum = 0;
         for (let i = 0; i < workW * workH; i++) {
@@ -2116,7 +2131,6 @@ function doPost(e) {
           bin[i] = gray[i] < darkThresh ? 1 : 0;
         }
 
-        // Tìm thành phần liên thông (BFS) để lọc các ô vuông đen đặc
         const visited = new Uint8Array(workW * workH);
         const squares = [];
         const minSide = Math.max(6, Math.round(workW * 0.008));
@@ -2165,11 +2179,9 @@ function doPost(e) {
           }
         }
 
-        // Lọc các ứng viên nằm ở rìa trái (<0.32) hoặc rìa phải (>0.68)
         const leftCandidates = squares.filter((s) => s.x < 0.32).sort((a, b) => a.y - b.y);
         const rightCandidates = squares.filter((s) => s.x > 0.68).sort((a, b) => a.y - b.y);
 
-        // Ghép cặp trái-phải cùng hàng ngang
         const pairs = [];
         const usedRight = new Set();
         leftCandidates.forEach((L) => {
@@ -2191,7 +2203,6 @@ function doPost(e) {
         pairs.sort((a, b) => a.y - b.y);
 
         if (pairs.length >= 4) {
-          // Chọn 4 hàng đầu tiên tạo thành 2 khung (Phần I: hàng 0-1, Phần II: hàng 2-3)
           const p = pairs.slice(0, 4);
           currentCorners = {
             p1: [
@@ -2210,7 +2221,6 @@ function doPost(e) {
           return { found: 8, exact: true };
         }
 
-        // Bắt bù góc nếu chỉ tìm được 2 hoặc 3 cặp
         if (pairs.length >= 2) {
           const p0 = pairs[0];
           const p1 = pairs[1];
@@ -2240,7 +2250,6 @@ function doPost(e) {
           return { found: pairs.length * 2, exact: false };
         }
 
-        // Fallback về tọa độ chuẩn mẫu qq_1.jpg
         currentCorners = {
           p1: [
             { x: 0.128, y: 0.095 },
@@ -2268,7 +2277,7 @@ function doPost(e) {
         if (bw <= 0 || bh <= 0) return 0;
 
         const data = ctx.getImageData(x0, y0, bw, bh).data;
-        const rInner = r * 0.72; // Chỉ đo phần lõi bên trong để bỏ qua viền tròn in sẵn
+        const rInner = r * 0.72;
         const r2 = rInner * rInner;
         let total = 0, darkSum = 0;
 
@@ -2308,7 +2317,6 @@ function doPost(e) {
         const r2 = Math.max(4, p2Width * 0.0125);
         const thresh = appConfig.threshold || 0.26;
 
-        // Chấm Phần I
         const opts1 = ['A', 'B', 'C', 'D'];
         for (let q = 0; q < 12; q++) {
           const scores = [];
@@ -2333,7 +2341,6 @@ function doPost(e) {
           }
         }
 
-        // Chấm Phần II
         const opts2 = ['Đ', 'S'];
         for (let q = 0; q < 4; q++) {
           for (let sub = 0; sub < 4; sub++) {
@@ -2361,7 +2368,7 @@ function doPost(e) {
         renderOmrCanvas();
       }
 
-      // ==================== CHẤM BẰNG AI VISION (GEMINI) ====================
+      // ==================== CHẤM BẰNG AI VISION (GEMINI - HỖ TRỢ KHÓA AQ. & TỰ DÒ MODEL) ====================
       function getCompressedImageBase64(img) {
         const maxW = 1080;
         const scale = Math.min(1, maxW / img.naturalWidth);
@@ -2372,12 +2379,108 @@ function doPost(e) {
         return c.toDataURL('image/jpeg', 0.85).split(',')[1];
       }
 
+      async function discoverAvailableGeminiModels(apiKey) {
+        try {
+          const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+            method: 'GET',
+            headers: { 'x-goog-api-key': apiKey }
+          });
+          if (!resp.ok) return [];
+          const data = await resp.json();
+          const list = Array.isArray(data.models) ? data.models : [];
+          return list
+            .filter((m) =>
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.includes('generateContent') &&
+              typeof m.name === 'string' &&
+              /^models\/gemini-/i.test(m.name) &&
+              !/(tts|audio|live|image|embedding|transcribe|robotics|computer-use|2\.0|2\.5|1\.5)/i.test(m.name)
+            )
+            .map((m) => m.name.replace(/^models\//, ''))
+            .sort((a, b) => {
+              const score = (id) => {
+                if (/3\.5-flash-lite/i.test(id)) return 100;
+                if (/3\.8-flash/i.test(id)) return 95;
+                if (/4-hydrogen/i.test(id)) return 90;
+                if (/flash-lite/i.test(id)) return 85;
+                if (/flash/i.test(id)) return 80;
+                return 50;
+              };
+              return score(b) - score(a);
+            });
+        } catch (_) {
+          return [];
+        }
+      }
+
+      async function callGeminiGenerateContent(apiKey, payload, preferredModel) {
+        const pref = preferredModel || appConfig.geminiModel || 'auto';
+        const candidates = [];
+        if (pref && pref !== 'auto') {
+          candidates.push(pref);
+        } else {
+          if (appConfig.geminiResolvedModel) candidates.push(appConfig.geminiResolvedModel);
+          GEMINI_FALLBACK_MODELS.forEach((m) => {
+            if (!candidates.includes(m)) candidates.push(m);
+          });
+        }
+
+        const tryModel = async (modelId) => {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify(payload)
+          });
+          let json = null;
+          try { json = await resp.json(); } catch (_) {}
+          return { ok: resp.ok, status: resp.status, json, modelId };
+        };
+
+        let lastErr = null;
+        for (const modelId of candidates) {
+          const res = await tryModel(modelId);
+          if (res.ok) {
+            appConfig.geminiResolvedModel = modelId;
+            saveConfig();
+            return res;
+          }
+          const detail = res.json?.error?.message || `HTTP ${res.status}`;
+          lastErr = new Error(`HTTP ${res.status} (${modelId}): ${detail}`);
+          // Chỉ tự thử model khác khi gặp 404 (model không tồn tại/hết hỗ trợ) hoặc 429 ở chế độ tự động
+          if (pref !== 'auto' || (res.status !== 404 && res.status !== 429)) {
+            throw lastErr;
+          }
+        }
+
+        // Nếu chế độ tự động vẫn gặp 404, gọi ListModels để lấy danh sách model đang mở thực tế cho khóa này
+        if (pref === 'auto') {
+          const discovered = await discoverAvailableGeminiModels(apiKey);
+          for (const modelId of discovered) {
+            if (candidates.includes(modelId)) continue;
+            const res = await tryModel(modelId);
+            if (res.ok) {
+              appConfig.geminiResolvedModel = modelId;
+              saveConfig();
+              return res;
+            }
+            const detail = res.json?.error?.message || `HTTP ${res.status}`;
+            lastErr = new Error(`HTTP ${res.status} (${modelId}): ${detail}`);
+            if (res.status !== 404 && res.status !== 429) throw lastErr;
+          }
+        }
+
+        throw lastErr || new Error('Không tìm thấy model Gemini khả dụng cho khóa API này.');
+      }
+
       async function gradeWithAIVision() {
         if (!currentImage) return false;
         const apiKey = (appConfig.geminiApiKey || '').trim();
-        if (!apiKey) {
-          return false;
-        }
+        if (!apiKey) return false;
+
         const statusEl = document.getElementById('scan-status-pill');
         statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-bold';
         statusEl.textContent = 'Đang phân tích phiếu bằng Gemini Vision AI...';
@@ -2399,23 +2502,17 @@ Quy tắc:
 - "p2": mảng đúng 4 phần tử cho Câu 13, 14, 15, 16; mỗi câu gồm đúng 4 phần tử cho ý a), b), c), d). Mỗi ý là "Đ" (Đúng), "S" (Sai) hoặc "" nếu chưa tô/tô cả 2.
 - Chỉ trả về JSON thuần, không giải thích thêm.`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: 'image/jpeg', data: base64 } }
-              ]
-            }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-          })
-        });
+        const payload = {
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: 'image/jpeg', data: base64 } }
+            ]
+          }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+        };
 
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
+        const { json, modelId } = await callGeminiGenerateContent(apiKey, payload);
         const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const cleaned = text.replace(/```json|```/gi, '').trim();
         const data = JSON.parse(cleaned);
@@ -2441,7 +2538,7 @@ Quy tắc:
         recalculateAndRenderGradeUI();
         renderOmrCanvas();
         statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold';
-        statusEl.textContent = '✓ Đã đọc đáp án bằng Gemini Vision AI!';
+        statusEl.textContent = `✓ Đã đọc đáp án bằng AI (${modelId})!`;
         return true;
       }
 
@@ -2470,8 +2567,8 @@ Quy tắc:
               console.warn('AI fallback to OMR:', err);
               if (mode === 'ai') {
                 statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold';
-                statusEl.textContent = 'Lỗi kết nối AI Vision. Hãy kiểm tra API Key hoặc chuyển Chế độ Kép.';
-                showToast('AI Vision gặp lỗi, hãy kiểm tra API Key.', 'error');
+                statusEl.textContent = `Lỗi AI Vision: ${err.message}`;
+                showToast('AI Vision gặp lỗi, hãy kiểm tra cấu hình AI.', 'error');
                 return;
               }
             }
@@ -2482,7 +2579,6 @@ Quy tắc:
           }
         }
 
-        // Chạy OMR 8 góc (hoặc dự phòng từ chế độ Kép)
         gradeFromCurrentImageOMR();
         statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold';
         statusEl.textContent = detectInfo.exact
@@ -2509,7 +2605,6 @@ Quy tắc:
         const H1 = solveHomography(unitQuad, p1Px);
         const H2 = solveHomography(unitQuad, p2Px);
 
-        // Vẽ khung tứ giác Phần I & Phần II
         const drawQuad = (pts, strokeColor) => {
           ctx.save();
           ctx.strokeStyle = strokeColor;
@@ -2531,7 +2626,6 @@ Quy tắc:
         const r1 = Math.max(4, p1W * 0.0115);
         const r2 = Math.max(4, p2W * 0.0125);
 
-        // Vẽ vòng tròn kết quả Phần I
         const opts1 = ['A', 'B', 'C', 'D'];
         for (let q = 0; q < 12; q++) {
           const ans = currentP1Answers[q];
@@ -2560,7 +2654,6 @@ Quy tắc:
           }
         }
 
-        // Vẽ vòng tròn kết quả Phần II
         const opts2 = ['Đ', 'S'];
         for (let q = 0; q < 4; q++) {
           for (let sub = 0; sub < 4; sub++) {
@@ -2591,7 +2684,6 @@ Quy tắc:
           }
         }
 
-        // Vẽ 8 chấm góc kéo thả
         const drawHandles = (pts, color, labels) => {
           pts.forEach((p, idx) => {
             ctx.beginPath();
@@ -2612,7 +2704,6 @@ Quy tắc:
         drawHandles(p2Px, '#0d9488', ['5', '6', '7', '8']);
       }
 
-      // Tạo ảnh phiếu mẫu (Test) đúng bố cục qq_1.jpg
       function loadSampleTestSheet() {
         const w = 1000, h = 1320;
         const c = document.createElement('canvas');
@@ -2634,7 +2725,6 @@ Quy tắc:
         const p2Rect = { x1: 148, y1: 328, x2: 876, y2: 478 };
         const sq = 18;
 
-        // 8 ô vuông định vị
         const markers = [
           [p1Rect.x1, p1Rect.y1], [p1Rect.x2, p1Rect.y1], [p1Rect.x2, p1Rect.y2], [p1Rect.x1, p1Rect.y2],
           [p2Rect.x1, p2Rect.y1], [p2Rect.x2, p2Rect.y1], [p2Rect.x2, p2Rect.y2], [p2Rect.x1, p2Rect.y2]
@@ -2644,7 +2734,6 @@ Quy tắc:
           ctx.fillRect(mx - sq / 2, my - sq / 2, sq, sq);
         });
 
-        // Vẽ 3 khung Phần I
         const keyObj = getCurrentExamKey();
         const sampleP1 = keyObj.p1.map((k, idx) => (idx === 3 || idx === 9) ? (k === 'A' ? 'B' : 'A') : k);
         const sampleP2 = keyObj.p2.map((row, qi) => row.map((k, si) => (qi === 2 && si === 1) ? (k === 'Đ' ? 'S' : 'Đ') : k));
@@ -2691,7 +2780,6 @@ Quy tắc:
           }
         }
 
-        // Phần II
         ctx.textAlign = 'left';
         ctx.fillStyle = '#000000';
         ctx.font = 'bold 19px serif';
@@ -2856,7 +2944,6 @@ Quy tắc:
         diag.className = 'p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-[11px]';
         diag.textContent = 'Đang kiểm tra kết nối 3 lớp (GET / POST / JSONP)...';
 
-        // Lớp 1: GET
         try {
           const r = await fetch(url, { method: 'GET', redirect: 'follow', credentials: 'omit' });
           if (r.ok) {
@@ -2869,7 +2956,6 @@ Quy tắc:
           }
         } catch (_) {}
 
-        // Lớp 2: POST ping
         try {
           const r2 = await fetch(url, {
             method: 'POST',
@@ -2885,7 +2971,6 @@ Quy tắc:
           }
         } catch (_) {}
 
-        // Lớp 3: JSONP
         try {
           await jsonpTest(url);
           diag.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold';
@@ -2915,7 +3000,6 @@ Quy tắc:
           });
           if (resp.ok) return true;
         } catch (_) {
-          // Thử chế độ tương thích no-cors
           try {
             await fetch(url, {
               method: 'POST',
@@ -2976,7 +3060,6 @@ Quy tắc:
         const list = getFilteredScores();
         const isAdmin = isCurrentUserAdmin();
 
-        // Thống kê
         document.getElementById('stat-total-count').textContent = list.length;
         if (list.length > 0) {
           const sum = list.reduce((acc, s) => acc + Number(s.totalScore || 0), 0);
@@ -3148,7 +3231,6 @@ Quy tắc:
         recalculateAndRenderGradeUI();
         updateScanModeButtonsUI();
 
-        // Nạp lại giá trị cấu hình vào UI
         document.getElementById('slider-threshold').value = appConfig.threshold;
         document.getElementById('val-threshold').textContent = Number(appConfig.threshold).toFixed(2);
         document.getElementById('slider-offset-x').value = appConfig.offsetX;
@@ -3156,12 +3238,12 @@ Quy tắc:
         document.getElementById('slider-offset-y').value = appConfig.offsetY;
         document.getElementById('val-offset-y').textContent = `${(appConfig.offsetY * 100).toFixed(1)}%`;
         document.getElementById('cfg-gemini-key').value = appConfig.geminiApiKey || '';
+        document.getElementById('cfg-gemini-model').value = appConfig.geminiModel || 'auto';
         document.getElementById('cfg-sheets-url').value = appConfig.sheetsUrl || '';
         document.getElementById('cfg-sheets-autosync').checked = Boolean(appConfig.sheetsAutoSync);
         document.getElementById('gas-code-block').textContent = GAS_SCRIPT_TEMPLATE;
         renderAdminClassCheckboxGrid(document.getElementById('admin-new-t-classes-grid'), []);
 
-        // Kiểm tra phiên đăng nhập đã nhớ
         try {
           const sessRaw = safeGetStorage(STORAGE_KEYS.SESSION);
           if (sessRaw) {
@@ -3591,13 +3673,17 @@ Quy tắc:
           showToast(`Đã tạo tài khoản giáo viên ${name}!`, 'success');
         });
 
-        // ---- Admin: AI Vision Key ----
+        // ---- Admin: AI Vision Key & Model ----
         document.getElementById('btn-save-ai-key').addEventListener('click', () => {
           if (!isCurrentUserAdmin()) return;
           appConfig.geminiApiKey = (document.getElementById('cfg-gemini-key').value || '').trim();
+          appConfig.geminiModel = document.getElementById('cfg-gemini-model').value || 'auto';
+          appConfig.geminiResolvedModel = '';
           saveConfig();
-          document.getElementById('cfg-ai-status').textContent = appConfig.geminiApiKey
-            ? '✓ Đã lưu Gemini API Key. Chế độ Kép sẽ ưu tiên dùng AI Vision.'
+          const st = document.getElementById('cfg-ai-status');
+          st.className = 'text-[11px] font-semibold text-emerald-700 leading-relaxed';
+          st.textContent = appConfig.geminiApiKey
+            ? `✓ Đã lưu Gemini API Key (Model: ${appConfig.geminiModel === 'auto' ? 'Tự động chọn model khả dụng' : appConfig.geminiModel}).`
             : 'Đã xóa API Key. Ứng dụng sẽ dùng OMR 8 góc Offline.';
           showToast('Đã lưu cấu hình AI Vision.', 'success');
         });
@@ -3605,26 +3691,28 @@ Quy tắc:
         document.getElementById('btn-test-ai-key').addEventListener('click', async () => {
           if (!isCurrentUserAdmin()) return;
           const key = (document.getElementById('cfg-gemini-key').value || '').trim();
+          const chosenModel = document.getElementById('cfg-gemini-model').value || 'auto';
           const st = document.getElementById('cfg-ai-status');
           if (!key) {
+            st.className = 'text-[11px] font-semibold text-rose-600 leading-relaxed';
             st.textContent = 'Vui lòng dán Gemini API Key trước khi kiểm tra.';
             return;
           }
-          st.textContent = 'Đang kiểm tra Gemini API Key...';
+          st.className = 'text-[11px] font-semibold text-blue-700 leading-relaxed';
+          st.textContent = 'Đang kiểm tra kết nối Gemini Vision AI...';
           try {
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply OK' }] }] })
-            });
-            if (resp.ok) {
-              st.textContent = '✓ Kết nối Gemini Vision AI thành công!';
-              showToast('Gemini API Key hoạt động tốt!', 'success');
-            } else {
-              st.textContent = `Lỗi kiểm tra AI (HTTP ${resp.status}). Kiểm tra lại mã API Key.`;
-            }
+            const res = await callGeminiGenerateContent(
+              key,
+              { contents: [{ parts: [{ text: 'Reply OK' }] }] },
+              chosenModel
+            );
+            st.className = 'text-[11px] font-bold text-emerald-700 leading-relaxed';
+            st.textContent = `✓ Kết nối thành công! Đang sử dụng model: ${res.modelId}. Hãy bấm "Lưu cấu hình AI" để ghi nhớ.`;
+            showToast(`Kết nối AI thành công (${res.modelId})!`, 'success');
           } catch (err) {
-            st.textContent = 'Không thể kết nối tới máy chủ Google AI.';
+            st.className = 'text-[11px] font-semibold text-rose-600 leading-relaxed';
+            st.textContent = `Lỗi kiểm tra AI: ${err.message}`;
+            showToast('Kiểm tra AI thất bại.', 'error');
           }
         });
 
