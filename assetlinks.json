@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "app.vercel.appchambai.twa",
-        "sha256_cert_fingerprints": ["C1:37:D9:A7:FC:39:02:85:C1:18:BB:8C:8A:AF:B6:A0:AB:F0:5D:34:21:B9:CB:1E:60:3A:A0:C2:D1:ED:80:B1"]
-      }
-    }]
