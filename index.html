@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Chấm kiểm tra" />
+  <link rel="manifest" href="/manifest.json" />
   <title>Chấm kiểm tra - Trường THCS Phú Định</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -733,72 +734,118 @@
               </div>
             </div>
 
+            <!-- Card Đóng gói APK Android bằng PWABuilder (CHỈ HIỂN THỊ CHO ADMIN) -->
+            <div id="admin-pwa-apk-card" class="hidden bg-white rounded-2xl border border-blue-200 p-4 sm:p-5 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-extrabold text-slate-900">Đóng gói APK Android (PWABuilder)</h2>
+                  <p class="text-[11px] text-slate-500">Tải sẵn 3 tệp chuẩn PWA để đưa lên GitHub cùng index.html</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-blue-700 text-white text-[10px] font-extrabold uppercase">Admin</span>
+              </div>
+
+              <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200/80 text-[11px] text-blue-900 space-y-1 leading-relaxed">
+                <p><b>Bước 1:</b> Bấm tải cả 3 tệp bên dưới và tải lên thư mục gốc kho GitHub (cùng cấp với <code>index.html</code>).</p>
+                <p><b>Bước 2:</b> Chờ 30 giây để Vercel cập nhật → mở <b>PWABuilder</b> dán link Vercel để xuất tệp <code>.apk</code>.</p>
+                <p><b>Bước 3:</b> Tải tệp <code>assetlinks.json</code> (trong file zip tải về) lên đường dẫn <code>.well-known/assetlinks.json</code> trên GitHub để ẩn thanh địa chỉ.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="btn-dl-pwa-icon" type="button" class="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">
+                  Tải icon-512.png
+                </button>
+                <button id="btn-dl-pwa-manifest" type="button" class="py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-extrabold transition">
+                  Tải manifest.json
+                </button>
+                <button id="btn-dl-pwa-sw" type="button" class="py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-extrabold transition">
+                  Tải sw.js
+                </button>
+              </div>
+
+              <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                <span>Mở trang PWABuilder để tạo file .apk ↗</span>
+              </a>
+            </div>
+
           </div>
         </div>
       </section>
 
       <!-- ==================== TAB 3: BẢNG ĐIỂM ==================== -->
       <section id="tab-scores" class="tab-panel hidden space-y-4 animate-fade-in">
-
-        <!-- Thống kê nhanh -->
+        <!-- Thẻ thống kê nhanh -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Số bài đã chấm</p>
+            <p class="text-[11px] font-bold text-slate-500">Tổng số bài</p>
             <p id="stat-total-count" class="text-2xl font-black text-blue-700 mt-0.5">0</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Điểm trung bình</p>
-            <p id="stat-avg-score" class="text-2xl font-black text-sky-600 mt-0.5">0.00</p>
+            <p class="text-[11px] font-bold text-slate-500">Điểm trung bình</p>
+            <p id="stat-avg-score" class="text-2xl font-black text-slate-900 mt-0.5">0.00</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Điểm cao nhất</p>
+            <p class="text-[11px] font-bold text-slate-500">Điểm cao nhất</p>
             <p id="stat-max-score" class="text-2xl font-black text-emerald-600 mt-0.5">0.00</p>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Tỷ lệ Đạt (≥ 5.0)</p>
-            <p id="stat-pass-rate" class="text-2xl font-black text-slate-800 mt-0.5">0%</p>
+            <p class="text-[11px] font-bold text-slate-500">Tỷ lệ đạt (≥ 5.0)</p>
+            <p id="stat-pass-rate" class="text-2xl font-black text-sky-600 mt-0.5">0%</p>
           </div>
         </div>
 
-        <!-- Bộ lọc & Xuất file -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
-          <div id="scores-assigned-classes-note" class="hidden px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-[11px] font-semibold text-blue-900"></div>
+        <!-- Khung bộ lọc, xuất file và bảng chi tiết -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Bảng điểm kiểm tra</h2>
+              <p id="scores-assigned-classes-note" class="hidden text-xs text-blue-700 mt-0.5"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-export-scores-xlsx" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">
+                Xuất Excel (.xlsx)
+              </button>
+              <button id="btn-export-scores-csv" type="button" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition">
+                Xuất CSV
+              </button>
+              <button id="btn-sync-all-sheets" type="button" class="hidden px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs transition">
+                Gửi Google Sheets
+              </button>
+              <button id="btn-clear-scores" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                Xóa bảng điểm
+              </button>
+            </div>
+          </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
-            <select id="filter-score-class" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+          <!-- Bộ lọc lớp, mã đề, tìm kiếm -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="filter-score-class" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Tất cả các lớp</option>
+            </select>
             <select id="filter-score-exam" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="">Tất cả mã đề</option>
             </select>
-            <input id="filter-score-search" type="text" placeholder="Tìm họ tên / SBD..." class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-export-scores-xlsx" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Xuất Excel (.xlsx)</button>
-              <button id="btn-export-scores-csv" type="button" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition">Xuất CSV</button>
-              <button id="btn-sync-all-sheets" type="button" class="hidden px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">Gửi Google Sheets</button>
-              <button id="btn-clear-scores" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Xóa bảng điểm</button>
-            </div>
+            <input id="filter-score-search" type="text" placeholder="Tìm nhanh theo tên / SBD học sinh..." class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
-        </div>
 
-        <!-- Bảng danh sách điểm -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto custom-scroll">
+          <!-- Bảng dữ liệu -->
+          <div class="overflow-x-auto custom-scroll rounded-xl border border-slate-200">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-blue-50 text-blue-900 border-b border-blue-100">
-                  <th class="py-3 px-3 font-extrabold">STT</th>
-                  <th class="py-3 px-3 font-extrabold">Lớp</th>
-                  <th class="py-3 px-3 font-extrabold">Họ tên / SBD</th>
-                  <th class="py-3 px-3 font-extrabold">Mã đề</th>
-                  <th class="py-3 px-3 font-extrabold text-center">Phần I</th>
-                  <th class="py-3 px-3 font-extrabold text-center">Phần II</th>
-                  <th class="py-3 px-3 font-extrabold text-center">Tự luận</th>
-                  <th class="py-3 px-3 font-extrabold text-center">Tổng</th>
-                  <th class="py-3 px-3 font-extrabold">Thời gian</th>
-                  <th id="col-hdr-sheets" class="hidden py-3 px-3 font-extrabold text-center">Sheets</th>
-                  <th class="py-3 px-3 font-extrabold text-right">Xóa</th>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold uppercase text-[10px] tracking-wider">
+                  <th class="py-2.5 px-3">STT</th>
+                  <th class="py-2.5 px-3">Lớp</th>
+                  <th class="py-2.5 px-3">Họ tên / SBD</th>
+                  <th class="py-2.5 px-3">Mã đề</th>
+                  <th class="py-2.5 px-3 text-center">Phần I</th>
+                  <th class="py-2.5 px-3 text-center">Phần II</th>
+                  <th class="py-2.5 px-3 text-center">Tự luận</th>
+                  <th class="py-2.5 px-3 text-center">Tổng</th>
+                  <th class="py-2.5 px-3">Thời gian</th>
+                  <th id="col-hdr-sheets" class="hidden py-2.5 px-3 text-center">Sheets</th>
+                  <th class="py-2.5 px-3 text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody id="scores-table-body" class="divide-y divide-slate-100"></tbody>
+              <tbody id="scores-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
             </table>
           </div>
         </div>
@@ -959,32 +1006,25 @@ function doPost(e) {
 }`;
 
       // ==================== TRẠNG THÁI ỨNG DỤNG ====================
-      let appInitialized = false;
       let appAccounts = [];
-      let currentUser = null;
       let examKeys = {};
       let appConfig = {
         activeExamCode: 'Đề 1',
-        p2ScoringMode: 'linear', // 'linear' (0.25/ý) | 'moet2025'
-        scanMode: 'hybrid',      // 'hybrid' | 'ai' | 'omr'
-        geminiApiKey: '',
-        geminiModel: 'auto',     // 'auto' | model id
-        geminiResolvedModel: '', // model gần nhất chạy thành công
-        sheetsUrl: '',
-        sheetsAutoSync: false,
+        p2ScoringMode: 'linear',
         threshold: 0.22,
         offsetX: 0,
-        offsetY: 0
+        offsetY: 0,
+        scanMode: 'hybrid',
+        geminiApiKey: '',
+        geminiModel: 'auto',
+        geminiResolvedModel: '',
+        sheetsUrl: '',
+        sheetsAutoSync: false
       };
       let studentRoster = [];
       let savedScores = [];
-
-      // Trạng thái bài đang chấm
-      let currentImage = null; // HTMLImageElement
-      let currentP1Answers = Array(12).fill('');
-      let currentP2Answers = Array.from({ length: 4 }, () => Array(4).fill(''));
-      let currentP1Multi = Array(12).fill(false);
-      let currentP2Multi = Array.from({ length: 4 }, () => Array(4).fill(false));
+      let currentUser = null;
+      let currentImage = null;
       let currentCorners = {
         p1: [
           { x: 0.128, y: 0.095 },
@@ -999,19 +1039,39 @@ function doPost(e) {
           { x: 0.150, y: 0.362 }
         ]
       };
-      let draggingCorner = null; // { group: 'p1'|'p2', index: 0..3 }
+      let draggingCorner = null;
       let activeCameraStream = null;
+      let appInitialized = false;
       let confirmCallback = null;
 
-      // ==================== TIỆN ÍCH LƯU TRỮ & HIỂN THỊ ====================
+      let currentP1Answers = Array(12).fill('');
+      let currentP2Answers = Array.from({ length: 4 }, () => Array(4).fill(''));
+      let currentP1Multi = Array(12).fill(false);
+      let currentP2Multi = Array.from({ length: 4 }, () => Array(4).fill(false));
+
+      // ==================== TIỆN ÍCH LƯU TRỮ & GIAO DIỆN ====================
+      const memoryStorageFallback = new Map();
+
       function safeGetStorage(key) {
-        try { return window.localStorage.getItem(key); } catch (_) { return null; }
+        try {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
+        } catch (_) {}
+        return memoryStorageFallback.has(key) ? memoryStorageFallback.get(key) : null;
       }
+
       function safeSetStorage(key, val) {
-        try { window.localStorage.setItem(key, val); } catch (_) {}
+        memoryStorageFallback.set(key, String(val));
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (_) {}
       }
+
       function safeRemoveStorage(key) {
-        try { window.localStorage.removeItem(key); } catch (_) {}
+        memoryStorageFallback.delete(key);
+        try {
+          window.localStorage.removeItem(key);
+        } catch (_) {}
       }
 
       function escapeHtml(str) {
@@ -1024,116 +1084,144 @@ function doPost(e) {
       }
 
       function getGradeFromClass(cls) {
-        const m = String(cls || '').match(/^(\d+)/);
+        const m = String(cls || '').trim().match(/^([6-9])\s*[\/.-]/);
         return m ? m[1] : '';
       }
 
       function normalizeClassName(raw) {
         let s = String(raw || '').trim();
-        s = s.replace(/^lớp\s*/i, '').replace(/\s+/g, '');
-        const m = s.match(/^([6-9])[\-\.\/](\d{1,2})$/);
+        if (!s) return '';
+        s = s.replace(/^l[ơớởỡợo]p\s*/i, '').trim();
+        const m = s.match(/^([6-9])\s*[\/.\-]\s*(\d{1,2})$/);
         if (m) return `${m[1]}/${parseInt(m[2], 10)}`;
         return s;
       }
 
-      function showToast(msg, type) {
+      function showToast(message, type) {
         const container = document.getElementById('toast-container');
         if (!container) return;
-        const colors = {
-          success: 'bg-emerald-600 text-white',
-          error: 'bg-rose-600 text-white',
-          warning: 'bg-amber-500 text-white',
-          info: 'bg-blue-700 text-white'
+        const colorMap = {
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+          warning: 'bg-amber-500 text-white border-amber-400',
+          info: 'bg-blue-700 text-white border-blue-600'
         };
-        const div = document.createElement('div');
-        div.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold leading-snug animate-fade-in ${colors[type] || colors.info}`;
-        div.textContent = msg;
-        container.appendChild(div);
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-bold leading-snug animate-fade-in ${colorMap[type] || colorMap.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
         setTimeout(() => {
-          div.style.opacity = '0';
-          div.style.transition = 'opacity 0.25s';
-          setTimeout(() => div.remove(), 260);
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
         }, 3200);
       }
 
       function showConfirm(title, message, onOk) {
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
+        const modal = document.getElementById('confirm-modal');
+        if (!modal) return;
+        document.getElementById('confirm-title').textContent = title || 'Xác nhận';
+        document.getElementById('confirm-message').textContent = message || '';
         confirmCallback = onOk;
-        document.getElementById('confirm-modal').classList.remove('hidden');
+        modal.classList.remove('hidden');
       }
 
       function closeConfirm() {
-        document.getElementById('confirm-modal').classList.add('hidden');
+        const modal = document.getElementById('confirm-modal');
+        if (modal) modal.classList.add('hidden');
         confirmCallback = null;
       }
 
-      // ==================== TẠO ICON APP & PWA MANIFEST ĐỘNG ====================
+      // ==================== TẠO ICON APP & ĐĂNG KÝ PWA / SERVICE WORKER ====================
+      function renderAppIconCanvas(size, fullBleedSquare) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const scale = size / 192;
+        ctx.scale(scale, scale);
+
+        const grad = ctx.createLinearGradient(0, 0, 192, 192);
+        grad.addColorStop(0, '#1e40af');
+        grad.addColorStop(0.55, '#2563eb');
+        grad.addColorStop(1, '#0ea5e9');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        if (fullBleedSquare) {
+          ctx.rect(0, 0, 192, 192);
+        } else if (ctx.roundRect) {
+          ctx.roundRect(0, 0, 192, 192, 42);
+        } else {
+          ctx.rect(0, 0, 192, 192);
+        }
+        ctx.fill();
+
+        // Thu nhẹ vào vùng an toàn maskable khi xuất icon 512px cho Android
+        if (fullBleedSquare) {
+          ctx.save();
+          ctx.translate(96, 96);
+          ctx.scale(0.84, 0.84);
+          ctx.translate(-96, -96);
+        }
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const brackets = [
+          [[32, 54], [32, 32], [54, 32]],
+          [[138, 32], [160, 32], [160, 54]],
+          [[160, 138], [160, 160], [138, 160]],
+          [[54, 160], [32, 160], [32, 138]]
+        ];
+        brackets.forEach((pts) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          ctx.lineTo(pts[1][0], pts[1][1]);
+          ctx.lineTo(pts[2][0], pts[2][1]);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(50, 48, 78, 96, 12) : ctx.rect(50, 48, 78, 96);
+        ctx.fill();
+
+        const rows = [72, 96, 120];
+        rows.forEach((y, i) => {
+          ctx.fillStyle = i === 1 ? '#cbd5e1' : '#2563eb';
+          ctx.beginPath();
+          ctx.arc(69, y, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = i === 1 ? '#2563eb' : '#cbd5e1';
+          ctx.fillRect(84, y - 4, i === 2 ? 22 : 30, 8);
+        });
+
+        ctx.fillStyle = '#10b981';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(132, 132, 33, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(117, 133);
+        ctx.lineTo(128, 144);
+        ctx.lineTo(148, 121);
+        ctx.stroke();
+
+        if (fullBleedSquare) ctx.restore();
+        return c;
+      }
+
       function setupAppIconsAndManifest() {
         try {
-          const c = document.createElement('canvas');
-          c.width = 192;
-          c.height = 192;
-          const ctx = c.getContext('2d');
-          const grad = ctx.createLinearGradient(0, 0, 192, 192);
-          grad.addColorStop(0, '#1e40af');
-          grad.addColorStop(0.55, '#2563eb');
-          grad.addColorStop(1, '#0ea5e9');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.roundRect ? ctx.roundRect(0, 0, 192, 192, 42) : ctx.rect(0, 0, 192, 192);
-          ctx.fill();
-
-          ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-          ctx.lineWidth = 9;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          const brackets = [
-            [[32, 54], [32, 32], [54, 32]],
-            [[138, 32], [160, 32], [160, 54]],
-            [[160, 138], [160, 160], [138, 160]],
-            [[54, 160], [32, 160], [32, 138]]
-          ];
-          brackets.forEach((pts) => {
-            ctx.beginPath();
-            ctx.moveTo(pts[0][0], pts[0][1]);
-            ctx.lineTo(pts[1][0], pts[1][1]);
-            ctx.lineTo(pts[2][0], pts[2][1]);
-            ctx.stroke();
-          });
-
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.roundRect ? ctx.roundRect(50, 48, 78, 96, 12) : ctx.rect(50, 48, 78, 96);
-          ctx.fill();
-
-          const rows = [72, 96, 120];
-          rows.forEach((y, i) => {
-            ctx.fillStyle = i === 1 ? '#cbd5e1' : '#2563eb';
-            ctx.beginPath();
-            ctx.arc(69, y, 7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = i === 1 ? '#2563eb' : '#cbd5e1';
-            ctx.fillRect(84, y - 4, i === 2 ? 22 : 30, 8);
-          });
-
-          ctx.fillStyle = '#10b981';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.arc(132, 132, 33, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 9;
-          ctx.beginPath();
-          ctx.moveTo(117, 133);
-          ctx.lineTo(128, 144);
-          ctx.lineTo(148, 121);
-          ctx.stroke();
-
+          const c = renderAppIconCanvas(192, false);
           const iconDataUrl = c.toDataURL('image/png');
+
           const fav = document.createElement('link');
           fav.rel = 'icon';
           fav.type = 'image/png';
@@ -1145,26 +1233,115 @@ function doPost(e) {
           appleIcon.href = iconDataUrl;
           document.head.appendChild(appleIcon);
 
-          if (window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
-            const manifest = {
-              name: 'Chấm kiểm tra - Trường THCS Phú Định',
-              short_name: 'Chấm kiểm tra',
-              start_url: window.location.href,
-              display: 'standalone',
-              background_color: '#1d4ed8',
-              theme_color: '#1d4ed8',
-              icons: [
-                { src: iconDataUrl, sizes: '192x192', type: 'image/png' },
-                { src: iconDataUrl, sizes: '512x512', type: 'image/png' }
-              ]
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            const mLink = document.createElement('link');
-            mLink.rel = 'manifest';
-            mLink.href = URL.createObjectURL(blob);
-            document.head.appendChild(mLink);
+          // Đăng ký Service Worker tĩnh (/sw.js) chuẩn cho PWABuilder khi chạy trên HTTPS/HTTP
+          if (
+            'serviceWorker' in navigator &&
+            window.location &&
+            (window.location.protocol === 'https:' || window.location.protocol === 'http:')
+          ) {
+            window.addEventListener('load', () => {
+              navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
           }
         } catch (_) {}
+      }
+
+      function downloadBlobFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 500);
+      }
+
+      function downloadPwaIcon512() {
+        const c = renderAppIconCanvas(512, true);
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = 'icon-512.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Đã tải icon-512.png (512×512 chuẩn Android).', 'success');
+      }
+
+      function downloadPwaManifestJson() {
+        const manifestObj = {
+          id: '/',
+          name: 'Chấm kiểm tra - Trường THCS Phú Định',
+          short_name: 'Chấm kiểm tra',
+          description: 'Phần mềm chấm phiếu trắc nghiệm OMR & AI Vision Trường THCS Phú Định - Phường Bình Phú',
+          lang: 'vi',
+          dir: 'ltr',
+          start_url: '/',
+          scope: '/',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#1d4ed8',
+          theme_color: '#1d4ed8',
+          icons: [
+            {
+              src: '/icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: '/icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable'
+            }
+          ]
+        };
+        downloadBlobFile('manifest.json', JSON.stringify(manifestObj, null, 2), 'application/manifest+json;charset=utf-8');
+        showToast('Đã tải tệp manifest.json chuẩn PWABuilder.', 'success');
+      }
+
+      function downloadPwaServiceWorkerJs() {
+        const swCode = `const CACHE_NAME = 'phudinh-chambai-v1';
+const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icon-512.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html')))
+  );
+});
+`;
+        downloadBlobFile('sw.js', swCode, 'application/javascript;charset=utf-8');
+        showToast('Đã tải tệp sw.js (Service Worker hỗ trợ Offline).', 'success');
       }
 
       // ==================== NẠP & LƯU DỮ LIỆU ====================
@@ -1305,6 +1482,7 @@ function doPost(e) {
           'admin-accounts-card',
           'admin-ai-card',
           'admin-sheets-card',
+          'admin-pwa-apk-card',
           'btn-sync-all-sheets',
           'col-hdr-sheets'
         ];
@@ -4092,6 +4270,11 @@ Quy tắc:
           ta.remove();
           showToast('Đã sao chép mã Google Apps Script!', 'success');
         });
+
+        // ---- Admin: Tải bộ 3 tệp PWA đóng gói APK (PWABuilder) ----
+        document.getElementById('btn-dl-pwa-icon').addEventListener('click', downloadPwaIcon512);
+        document.getElementById('btn-dl-pwa-manifest').addEventListener('click', downloadPwaManifestJson);
+        document.getElementById('btn-dl-pwa-sw').addEventListener('click', downloadPwaServiceWorkerJs);
 
         // ---- Tab 3: Bảng điểm ----
         document.getElementById('filter-score-class').addEventListener('change', renderScoresTable);

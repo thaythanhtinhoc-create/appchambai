@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "Chấm kiểm tra - Trường THCS Phú Định",
+  "short_name": "Chấm kiểm tra",
+  "description": "Phần mềm chấm phiếu trắc nghiệm OMR & AI Vision Trường THCS Phú Định - Phường Bình Phú",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d4ed8",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
