@@ -14,7 +14,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
-    /* Base typography & box-sizing */
     :where(*, *::before, *::after) {
       box-sizing: border-box;
     }
@@ -26,13 +25,9 @@
       padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
-
-    /* Guarantee utility visibility rules even if CDN loads slowly */
     .hidden {
       display: none !important;
     }
-
-    /* Zero-specificity fallback styles so UI always stays clean offline */
     :where(.card-panel) {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -58,8 +53,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-
-    /* Canvas interaction container */
     #sheet-canvas-wrap {
       position: relative;
       width: 100%;
@@ -81,8 +74,6 @@
       cursor: crosshair;
       touch-action: none;
     }
-
-    /* Quick-select essay score buttons */
     .essay-pill {
       transition: all 0.15s ease;
     }
@@ -92,16 +83,12 @@
       border-color: #1d4ed8;
       box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
     }
-
-    /* Bubble toggle buttons in manual review */
     .ans-btn {
       transition: transform 0.1s ease, background-color 0.15s ease;
     }
     .ans-btn:active {
       transform: scale(0.94);
     }
-
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -110,8 +97,6 @@
       background: #cbd5e1;
       border-radius: 999px;
     }
-
-    /* Toast animation */
     @keyframes slideUpFade {
       from { opacity: 0; transform: translate(-50%, 16px); }
       to { opacity: 1; transform: translate(-50%, 0); }
@@ -163,11 +148,12 @@
         </button>
       </form>
 
-      <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center">
+      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col items-center gap-1.5">
         <button type="button" id="btn-login-sync" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition">
           <span>↻</span>
           <span>Tải dữ liệu trường</span>
         </button>
+        <p id="login-sync-meta" class="text-[11px] text-slate-400 font-medium text-center"></p>
       </div>
     </div>
   </div>
@@ -250,7 +236,12 @@
               </select>
             </div>
             <div class="col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Chọn nhanh từ danh sách lớp</label>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-semibold text-slate-600">Chọn nhanh từ danh sách lớp</label>
+                <button type="button" id="btn-inline-sync-students" class="text-[11px] font-bold text-blue-600 hover:text-blue-800">
+                  <span id="inline-student-count">0 HS</span> • ↻ Cập nhật
+                </button>
+              </div>
               <select id="grade-student-dropdown" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium focus:border-blue-600 focus:bg-white focus:outline-none">
                 <option value="">-- Nhập tay hoặc chọn học sinh --</option>
               </select>
@@ -300,7 +291,6 @@
             <!-- Live Camera Panel -->
             <div id="camera-panel" class="hidden relative rounded-2xl overflow-hidden bg-black border border-slate-700">
               <video id="camera-video" autoplay playsinline muted class="w-full max-h-[60vh] object-cover"></video>
-              <!-- Guided Overlay -->
               <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-5">
                 <div class="w-full max-w-md aspect-[1.25/1] border-2 border-dashed border-emerald-400/90 rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)] flex flex-col justify-between p-2">
                   <div class="text-center text-[11px] font-bold text-emerald-300 bg-black/50 rounded px-2 py-0.5 self-center">
@@ -479,7 +469,7 @@
               <div class="grid grid-cols-1 gap-1.5 text-xs font-medium text-slate-700 bg-emerald-50/70 rounded-xl p-3 border border-emerald-100">
                 <label class="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" id="sync-inc-students" checked class="rounded text-emerald-600" />
-                  <span>Danh sách học sinh toàn trường</span>
+                  <span>Danh sách học sinh toàn trường (<strong id="sync-student-count-lbl">0 HS</strong>)</span>
                 </label>
                 <label class="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" id="sync-inc-keys" checked class="rounded text-emerald-600" />
@@ -498,6 +488,7 @@
                   <span>Cấu hình Google Sheets (Link Web App &amp; Mã Script)</span>
                 </label>
               </div>
+              <p id="admin-sync-status-info" class="text-[11px] text-slate-500"></p>
               <div class="flex flex-wrap gap-2">
                 <button type="button" id="btn-export-shared-json" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 text-xs sm:text-sm shadow-sm transition">
                   ⬇️ Tải tệp du_lieu_chung.json
@@ -613,7 +604,7 @@
               <div class="grid grid-cols-3 gap-2">
                 <button type="button" id="btn-dl-icon" class="rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 py-2 px-2 text-xs font-bold text-slate-800">icon-512.png</button>
                 <button type="button" id="btn-dl-manifest" class="rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 py-2 px-2 text-xs font-bold text-slate-800">manifest.json</button>
-                <button type="button" id="btn-dl-sw" class="rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 py-2 px-2 text-xs font-bold text-slate-800">sw.js (v4)</button>
+                <button type="button" id="btn-dl-sw" class="rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 py-2 px-2 text-xs font-bold text-slate-800">sw.js (v5)</button>
               </div>
               <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener noreferrer" class="block text-center rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold py-2 text-xs transition">
                 🚀 Mở trang PWABuilder
@@ -786,7 +777,8 @@
       RESULTS: 'pd_omr_results_v2',
       AI_CONFIG: 'pd_omr_ai_cfg_v2',
       SHEETS_CONFIG: 'pd_omr_sheets_cfg_v2',
-      SESSION: 'pd_omr_session_v2'
+      SESSION: 'pd_omr_session_v2',
+      SYNC_META: 'pd_omr_sync_meta_v2'
     };
 
     const ALL_GRADES = ['6', '7', '8', '9'];
@@ -874,24 +866,21 @@
     /* =====================================================================
        2. EXACT OMR GEOMETRY CALIBRATED TO THCS PHU DINH EXAM SHEET
        ===================================================================== */
-    // Part I (12 MCQs in 3 blocks x 4 rows), normalized (u, v) inside corners 1-2-3-4
     const P1_BLOCKS_U = [
-      [0.136, 0.190, 0.242, 0.293], // Block 1: Câu 1-4 (A, B, C, D)
-      [0.473, 0.524, 0.575, 0.623], // Block 2: Câu 5-8 (A, B, C, D)
-      [0.800, 0.850, 0.901, 0.950]  // Block 3: Câu 9-12 (A, B, C, D)
+      [0.136, 0.190, 0.242, 0.293],
+      [0.473, 0.524, 0.575, 0.623],
+      [0.800, 0.850, 0.901, 0.950]
     ];
     const P1_ROWS_V = [0.248, 0.455, 0.663, 0.861];
 
-    // Part II (4 T/F questions in 4 blocks x 4 rows), normalized (u, v) inside corners 5-6-7-8
     const P2_BLOCKS_U = [
-      [0.121, 0.199], // Câu 13: Đúng, Sai
-      [0.370, 0.445], // Câu 14: Đúng, Sai
-      [0.616, 0.691], // Câu 15: Đúng, Sai
-      [0.862, 0.938]  // Câu 16: Đúng, Sai
+      [0.121, 0.199],
+      [0.370, 0.445],
+      [0.616, 0.691],
+      [0.862, 0.938]
     ];
     const P2_ROWS_V = [0.377, 0.566, 0.755, 0.934];
 
-    // Geometric ratios of the real sheet (Part I & Part II relative to Part I width w1)
     const SHEET_RATIOS = {
       h1OverW1: 0.175,
       gapOverW1: 0.090,
@@ -910,21 +899,22 @@
     let aiConfig = { apiKey: '', model: 'auto' };
     let cachedWorkingGeminiModel = '';
     let sheetsConfig = { url: '', autoSync: true, script: DEFAULT_GAS_SCRIPT };
+    let syncMeta = { lastSyncedAt: '', sourceUpdatedAt: '', studentCount: 0 };
     let currentUser = null;
 
-    // Current sheet grading state
     let loadedImage = null;
-    let currentCorners = null; // Array of 8 points [{x,y}...] in image pixel coordinates
+    let currentCorners = null;
     let draggingCornerIndex = -1;
     let currentP1Answers = {};
     let currentP1Multi = {};
     let currentP2Answers = {};
     let currentP2Multi = {};
     let currentEssayScore = 0;
-    let currentScanSource = 'none'; // 'ai' | 'omr' | 'manual' | 'none'
+    let currentScanSource = 'none';
     let cameraStream = null;
     let confirmCallback = null;
     let toastTimer = null;
+    let isSyncingNow = false;
 
     /* =====================================================================
        4. SAFE STORAGE & ENCODING HELPERS
@@ -989,8 +979,7 @@
       if (val === undefined || val === null) return '';
       let s = String(val).trim();
       s = s.replace(/^lớp\s*/i, '').replace(/\s+/g, '');
-      // Handle Excel date auto-conversion like 6-Jan or 2026-06-01
-      const m = s.match(/^([6-9])[\/\-\.]([0-9]{1,2})$/);
+      const m = s.match(/^([6-9])[\/\-\._]([0-9]{1,2})$/);
       if (m) return m[1] + '/' + parseInt(m[2], 10);
       return s;
     }
@@ -998,6 +987,16 @@
     function extractGradeFromClass(cls) {
       const m = String(cls || '').match(/^([6-9])\//);
       return m ? m[1] : '';
+    }
+
+    function normalizeStudentRecord(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const name = String(raw.name || raw.fullName || raw.hoTen || raw.hoten || '').trim();
+      const lop = normalizeClassName(raw.lop || raw.className || raw.class || raw.lopHoc || '');
+      if (!name || !lop) return null;
+      const sbd = String(raw.sbd || raw.soBaoDanh || raw.code || '').trim();
+      const khoi = extractGradeFromClass(lop) || String(raw.khoi || raw.grade || '').replace(/\D/g, '');
+      return { sbd: sbd, name: name, khoi: khoi, lop: lop };
     }
 
     function showToast(msg, type) {
@@ -1016,7 +1015,7 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(function () {
         box.classList.add('hidden');
-      }, 3400);
+      }, 4200);
     }
 
     function openConfirmModal(title, message, onOk) {
@@ -1066,7 +1065,12 @@
       if (!answerKeys || typeof answerKeys !== 'object' || Object.keys(answerKeys).length === 0) {
         answerKeys = cloneObj(DEFAULT_ANSWER_KEYS);
       }
-      students = safeGetStorage(STORAGE_KEYS.STUDENTS, []) || [];
+
+      const rawStudents = safeGetStorage(STORAGE_KEYS.STUDENTS, []) || [];
+      students = Array.isArray(rawStudents)
+        ? rawStudents.map(normalizeStudentRecord).filter(Boolean)
+        : [];
+
       results = safeGetStorage(STORAGE_KEYS.RESULTS, []) || [];
 
       const savedAI = safeGetStorage(STORAGE_KEYS.AI_CONFIG, null);
@@ -1084,6 +1088,10 @@
           script: savedSheets.script || DEFAULT_GAS_SCRIPT
         };
       }
+      const savedMeta = safeGetStorage(STORAGE_KEYS.SYNC_META, null);
+      if (savedMeta && typeof savedMeta === 'object') {
+        syncMeta = savedMeta;
+      }
     }
 
     function getEffectivePassword(acc) {
@@ -1091,12 +1099,25 @@
       return acc.password;
     }
 
+    function getAllKnownClasses() {
+      const set = {};
+      ALL_CLASSES.forEach(function (c) { set[c] = true; });
+      students.forEach(function (s) { if (s.lop) set[s.lop] = true; });
+      return Object.keys(set).sort(function (a, b) {
+        return a.localeCompare(b, 'vi', { numeric: true });
+      });
+    }
+
     function getAllowedClassesForUser(user) {
-      if (!user || user.role === 'admin') return ALL_CLASSES.slice();
+      const allCls = getAllKnownClasses();
+      if (!user || user.role === 'admin') return allCls;
       if (Array.isArray(user.classes) && user.classes.indexOf('ALL') !== -1) {
-        return ALL_CLASSES.slice();
+        return allCls;
       }
-      return Array.isArray(user.classes) ? user.classes.slice() : [];
+      const normalized = Array.isArray(user.classes)
+        ? user.classes.map(normalizeClassName).filter(Boolean)
+        : [];
+      return normalized;
     }
 
     function getAllowedGradesForUser(user) {
@@ -1110,25 +1131,80 @@
     }
 
     /* =====================================================================
-       6. SHARED DATA SYNC (METHOD A: du_lieu_chung.json)
+       6. SHARED DATA SYNC (METHOD A: du_lieu_chung.json — ANDROID SAFE)
        ===================================================================== */
+    function updateSyncStatusLabels() {
+      const loginMeta = document.getElementById('login-sync-meta');
+      if (loginMeta) {
+        if (students.length > 0) {
+          loginMeta.textContent = 'Đang có ' + students.length + ' HS' + (syncMeta.lastSyncedAt ? ' • Đồng bộ: ' + syncMeta.lastSyncedAt : '');
+        } else {
+          loginMeta.textContent = syncMeta.lastSyncedAt
+            ? 'Đã kiểm tra máy chủ lúc ' + syncMeta.lastSyncedAt + ' (0 HS)'
+            : 'Chưa có danh sách học sinh trên máy';
+        }
+      }
+      const inlineCount = document.getElementById('inline-student-count');
+      if (inlineCount) {
+        inlineCount.textContent = students.length + ' HS';
+      }
+      const syncCountLbl = document.getElementById('sync-student-count-lbl');
+      if (syncCountLbl) {
+        syncCountLbl.textContent = students.length + ' HS';
+      }
+      const adminSyncInfo = document.getElementById('admin-sync-status-info');
+      if (adminSyncInfo) {
+        adminSyncInfo.textContent = syncMeta.lastSyncedAt
+          ? 'Lần đồng bộ máy chủ gần nhất: ' + syncMeta.lastSyncedAt + ' (' + (syncMeta.studentCount || 0) + ' HS trên máy chủ).'
+          : 'Mẹo: Sau khi nạp Excel danh sách học sinh, Admin bấm "Tải tệp du_lieu_chung.json" và tải lên GitHub.';
+      }
+    }
+
     function applySharedDataPayload(payload, isManual) {
       if (!payload || typeof payload !== 'object') return false;
-      let changed = [];
+      const changed = [];
+      let receivedStudentList = null;
 
+      // Support both new (students) and legacy (studentRoster / roster / danhSachHocSinh) keys
       if (Array.isArray(payload.students)) {
-        students = payload.students;
+        receivedStudentList = payload.students;
+      } else if (Array.isArray(payload.studentRoster)) {
+        receivedStudentList = payload.studentRoster;
+      } else if (Array.isArray(payload.roster)) {
+        receivedStudentList = payload.roster;
+      } else if (Array.isArray(payload.danhSachHocSinh)) {
+        receivedStudentList = payload.danhSachHocSinh;
+      }
+
+      if (receivedStudentList !== null) {
+        const cleaned = receivedStudentList.map(normalizeStudentRecord).filter(Boolean);
+        cleaned.sort(function (a, b) {
+          if (a.lop !== b.lop) return a.lop.localeCompare(b.lop, 'vi', { numeric: true });
+          return (a.sbd || '').localeCompare(b.sbd || '', 'vi', { numeric: true });
+        });
+        students = cleaned;
         safeSetStorage(STORAGE_KEYS.STUDENTS, students);
         changed.push(students.length + ' HS');
       }
-      if (payload.answerKeys && typeof payload.answerKeys === 'object' && Object.keys(payload.answerKeys).length > 0) {
-        answerKeys = payload.answerKeys;
+
+      const incomingKeys = payload.answerKeys || payload.examKeys;
+      if (incomingKeys && typeof incomingKeys === 'object' && Object.keys(incomingKeys).length > 0) {
+        answerKeys = incomingKeys;
         safeSetStorage(STORAGE_KEYS.ANSWER_KEYS, answerKeys);
         changed.push(Object.keys(answerKeys).length + ' mã đề');
       }
-      if (Array.isArray(payload.accounts) && payload.accounts.length > 0) {
-        // Keep local teacher passwords intact while updating class assignments & names
-        accounts = payload.accounts;
+
+      const incomingAccounts = payload.accounts || payload.appAccounts;
+      if (Array.isArray(incomingAccounts) && incomingAccounts.length > 0) {
+        accounts = incomingAccounts.map(function (a) {
+          const copy = cloneObj(a);
+          if (Array.isArray(copy.classes)) {
+            copy.classes = copy.classes.map(function (c) {
+              return String(c).trim().toUpperCase() === 'ALL' ? 'ALL' : normalizeClassName(c);
+            }).filter(Boolean);
+          }
+          return copy;
+        });
         safeSetStorage(STORAGE_KEYS.ACCOUNTS, accounts);
         if (currentUser) {
           const updated = accounts.find(function (a) { return a.id === currentUser.id; });
@@ -1136,59 +1212,145 @@
         }
         changed.push('phân công lớp');
       }
-      if (payload.aiConfig && typeof payload.aiConfig === 'object') {
-        const decodedKey = payload.aiConfig.encodedKey
-          ? deobfuscateKey(payload.aiConfig.encodedKey)
-          : (payload.aiConfig.apiKey || '');
+
+      const incomingAI = payload.aiConfig || (payload.appConfig && {
+        encodedKey: payload.appConfig.encodedGeminiKey,
+        apiKey: payload.appConfig.geminiApiKey,
+        model: payload.appConfig.geminiModel
+      });
+      if (incomingAI && typeof incomingAI === 'object') {
+        const decodedKey = incomingAI.encodedKey
+          ? deobfuscateKey(incomingAI.encodedKey)
+          : (incomingAI.apiKey || '');
         if (decodedKey) aiConfig.apiKey = decodedKey;
-        if (payload.aiConfig.model) aiConfig.model = payload.aiConfig.model;
+        if (incomingAI.model) aiConfig.model = incomingAI.model;
         safeSetStorage(STORAGE_KEYS.AI_CONFIG, aiConfig);
-        changed.push('AI Vision');
-      }
-      if (payload.sheetsConfig && typeof payload.sheetsConfig === 'object') {
-        if (typeof payload.sheetsConfig.url === 'string') sheetsConfig.url = payload.sheetsConfig.url;
-        if (typeof payload.sheetsConfig.autoSync === 'boolean') sheetsConfig.autoSync = payload.sheetsConfig.autoSync;
-        if (typeof payload.sheetsConfig.script === 'string' && payload.sheetsConfig.script.trim()) {
-          sheetsConfig.script = payload.sheetsConfig.script;
-        }
-        safeSetStorage(STORAGE_KEYS.SHEETS_CONFIG, sheetsConfig);
-        changed.push('Google Sheets');
+        if (decodedKey) changed.push('AI Vision');
       }
 
+      const incomingSheets = payload.sheetsConfig || (payload.appConfig && {
+        url: payload.appConfig.gasUrl,
+        autoSync: payload.appConfig.autoSyncSheets,
+        script: payload.appConfig.gasScript
+      });
+      if (incomingSheets && typeof incomingSheets === 'object') {
+        if (typeof incomingSheets.url === 'string') sheetsConfig.url = incomingSheets.url;
+        if (typeof incomingSheets.autoSync === 'boolean') sheetsConfig.autoSync = incomingSheets.autoSync;
+        if (typeof incomingSheets.script === 'string' && incomingSheets.script.trim()) {
+          sheetsConfig.script = incomingSheets.script;
+        }
+        safeSetStorage(STORAGE_KEYS.SHEETS_CONFIG, sheetsConfig);
+        if (sheetsConfig.url) changed.push('Google Sheets');
+      }
+
+      syncMeta = {
+        lastSyncedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('vi-VN'),
+        sourceUpdatedAt: payload.updatedAt || '',
+        studentCount: students.length
+      };
+      safeSetStorage(STORAGE_KEYS.SYNC_META, syncMeta);
+
       renderLoginAccounts();
+      updateSyncStatusLabels();
       if (currentUser) refreshAllUI();
 
       if (isManual) {
-        showToast('Đã đồng bộ: ' + (changed.length ? changed.join(', ') : 'dữ liệu mới nhất'), 'success');
+        if (receivedStudentList !== null && students.length === 0) {
+          showToast('Đã tải du_lieu_chung.json nhưng tệp đang có 0 học sinh! Admin cần nạp Excel rồi xuất lại tệp này lên GitHub.', 'warn');
+        } else {
+          showToast('✓ Đã đồng bộ: ' + (changed.length ? changed.join(', ') : 'dữ liệu mới nhất'), 'success');
+        }
       }
       return true;
     }
 
     async function fetchSharedDataFromServer(isManual) {
+      if (isSyncingNow && !isManual) return;
       const isSandbox = /googleusercontent|about:|blob:|file:/i.test(location.href);
       if (isSandbox) {
         if (isManual) {
-          showToast('Đang chạy ở chế độ xem trước cục bộ (chưa có máy chủ GitHub/Vercel).', 'warn');
+          showToast('Đang chạy ở khung Preview cục bộ (chưa kết nối GitHub/Vercel).', 'warn');
         }
         return;
       }
+
+      isSyncingNow = true;
       try {
-        const url = './du_lieu_chung.json?t=' + Date.now();
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) {
-          if (isManual) showToast('Chưa tìm thấy tệp du_lieu_chung.json trên máy chủ.', 'warn');
+        // Trigger Android PWA Service Worker update check when user taps Sync manually
+        if (isManual && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (reg) reg.update().catch(function () {});
+          }).catch(function () {});
+        }
+
+        const cacheBuster = 't=' + Date.now() + '&r=' + Math.random().toString(36).slice(2, 7);
+        const candidates = ['/du_lieu_chung.json?' + cacheBuster, './du_lieu_chung.json?' + cacheBuster];
+        let res = null;
+        let lastStatus = 0;
+
+        for (let i = 0; i < candidates.length; i++) {
+          try {
+            const attempt = await fetch(candidates[i], {
+              method: 'GET',
+              cache: 'no-store',
+              headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+            });
+            lastStatus = attempt.status;
+            if (attempt.ok) {
+              res = attempt;
+              break;
+            }
+          } catch (netErr) {
+            // Try next candidate path
+          }
+        }
+
+        if (!res) {
+          if (isManual) {
+            if (lastStatus === 404) {
+              showToast('Lỗi 404: Chưa tìm thấy tệp du_lieu_chung.json trên GitHub/Vercel! Admin hãy xuất và tải tệp này lên kho GitHub.', 'error');
+            } else {
+              showToast('Không thể tải du_lieu_chung.json từ máy chủ (kiểm tra kết nối Wifi/4G).', 'error');
+            }
+          }
           return;
         }
-        const data = await res.json();
+
+        const text = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          if (isManual) {
+            showToast('Tệp du_lieu_chung.json trên máy chủ không đúng định dạng JSON (có thể bị trả về trang HTML).', 'error');
+          }
+          return;
+        }
+
         applySharedDataPayload(data, isManual);
       } catch (e) {
-        if (isManual) showToast('Không thể kết nối máy chủ để đồng bộ dữ liệu.', 'error');
+        if (isManual) showToast('Lỗi đồng bộ dữ liệu: ' + e.message, 'error');
+      } finally {
+        isSyncingNow = false;
       }
     }
 
     function exportSharedJsonFile() {
+      const incStudents = document.getElementById('sync-inc-students').checked;
+      if (incStudents && students.length === 0) {
+        openConfirmModal(
+          'Danh sách học sinh đang trống (0 HS)',
+          'Bạn chưa nạp file Excel danh sách học sinh trên máy này. Nếu xuất ngay bây giờ, điện thoại giáo viên sẽ nhận 0 học sinh. Bạn vẫn muốn tiếp tục xuất?',
+          doExportSharedJsonNow
+        );
+        return;
+      }
+      doExportSharedJsonNow();
+    }
+
+    function doExportSharedJsonNow() {
       const payload = {
-        version: '2.0',
+        version: '2.1',
         school: 'Trường THCS Phú Định',
         updatedAt: new Date().toISOString()
       };
@@ -1216,14 +1378,13 @@
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       downloadBlob(blob, 'du_lieu_chung.json');
-      showToast('Đã xuất tệp du_lieu_chung.json! Hãy đưa lên GitHub.', 'success');
+      showToast('Đã xuất du_lieu_chung.json (' + students.length + ' HS)! Hãy tải tệp này lên kho GitHub.', 'success');
     }
 
     /* =====================================================================
        7. OMR 8-CORNER DETECTION & BUBBLE READING (ROBUST GEOMETRIC ENGINE)
        ===================================================================== */
     function getDefaultCorners(imgW, imgH) {
-      // Proportional fallback for both vertical A4 full-page and cropped horizontal photos
       const isPortrait = imgH > imgW * 1.15;
       const x1L = imgW * 0.16;
       const x1R = imgW * 0.86;
@@ -1264,7 +1425,6 @@
       ctx.drawImage(img, 0, 0, w, h);
       const data = ctx.getImageData(0, 0, w, h).data;
 
-      // Grayscale + saturation (to reject blue ballpoint pen marks as fiducial markers)
       const gray = new Uint8Array(w * h);
       const isBlueInk = new Uint8Array(w * h);
       for (let i = 0, p = 0; i < w * h; i++, p += 4) {
@@ -1273,7 +1433,6 @@
         if (b > r + 24 && b > g + 10) isBlueInk[i] = 1;
       }
 
-      // Integral image for fast adaptive local thresholding
       const stride = w + 1;
       const integ = new Int32Array((w + 1) * (h + 1));
       for (let y = 0; y < h; y++) {
@@ -1309,7 +1468,6 @@
         }
       }
 
-      // Connected components to locate solid black squares
       const visited = new Uint8Array(w * h);
       const minSide = Math.max(5, Math.round(w * 0.008));
       const maxSide = Math.max(24, Math.round(w * 0.048));
@@ -1366,7 +1524,6 @@
           const cy = sumY / count;
           const avgG = sumGray / count;
 
-          // Measure cleanliness of surrounding ring (real fiducial markers sit in white margin)
           const pad = Math.max(3, Math.round(Math.max(bw, bh) * 0.45));
           let ringSum = 0, ringCnt = 0;
           for (let ry = Math.max(0, minY - pad); ry <= Math.min(h - 1, maxY + pad); ry += 2) {
@@ -1380,7 +1537,6 @@
           const contrast = ringMean - avgG;
           if (contrast < 32) continue;
 
-          // Quality score prioritizes solid, square, high-contrast black squares with clean white margin
           const squareScore = 1 - Math.abs(1 - aspect);
           const quality = fill * 2.0 + squareScore * 1.5 + Math.min(1.5, contrast / 85);
 
@@ -1398,11 +1554,9 @@
         return { corners: getDefaultCorners(imgW, imgH), foundCount: 0 };
       }
 
-      // Keep top 90 marker candidates by quality so noise/text never overwhelms pairing
       candidates.sort(function (a, b) { return b.quality - a.quality; });
       const topCands = candidates.slice(0, 90);
 
-      // Build horizontal left-right marker pairs
       const pairs = [];
       for (let i = 0; i < topCands.length; i++) {
         for (let j = i + 1; j < topCands.length; j++) {
@@ -1437,12 +1591,10 @@
         return { corners: getDefaultCorners(imgW, imgH), foundCount: 0 };
       }
 
-      // Rank pairs by quality first (prevents Part I bubbles from crowding out Part II pairs!)
       pairs.sort(function (a, b) { return b.quality - a.quality; });
       const topPairs = pairs.slice(0, 75);
       topPairs.sort(function (a, b) { return a.midY - b.midY; });
 
-      // Form valid single-quad candidates (top pair + bottom pair)
       const quads = [];
       for (let i = 0; i < topPairs.length; i++) {
         const T = topPairs[i];
@@ -1483,7 +1635,6 @@
         }
       }
 
-      // Search for best 8-corner match (Quad1 = Part I above Quad2 = Part II)
       let best8 = null;
       let best8Score = -1e9;
 
@@ -1511,7 +1662,6 @@
           const sizeConsistency = Math.max(Q1.size, Q2.size) / Math.max(1, Math.min(Q1.size, Q2.size));
           if (sizeConsistency > 1.8) continue;
 
-          // Match against exact sheet geometry ratios
           const geomPenalty =
             Math.abs(Q1.ratioHW - SHEET_RATIOS.h1OverW1) * 28 +
             Math.abs(Q2.ratioHW - SHEET_RATIOS.h2OverW2) * 24 +
@@ -1542,12 +1692,11 @@
         };
       }
 
-      // Fallback: if 1 clean quad was found (e.g. 1-2 markers covered), extrapolate the other quad & snap nearby markers
       if (quads.length > 0) {
         quads.sort(function (a, b) { return b.score - a.score; });
         const Q = quads[0];
         const ux = Math.cos(Q.angle), uy = Math.sin(Q.angle);
-        const vx = -uy, vy = ux; // perpendicular downward vector
+        const vx = -uy, vy = ux;
 
         function snapNear(px, py, radius) {
           let best = null, bestD = radius;
@@ -1558,7 +1707,6 @@
           return best ? { pt: best, snapped: true } : { pt: { x: px, y: py }, snapped: false };
         }
 
-        // Try treating Q as Part I and projecting Part II below it
         const gap = Q.w * SHEET_RATIOS.gapOverW1;
         const w2 = Q.w * SHEET_RATIOS.w2OverW1;
         const h2 = w2 * SHEET_RATIOS.h2OverW2;
@@ -1608,14 +1756,12 @@
       ctx.drawImage(img, 0, 0, imgW, imgH);
       const pixels = ctx.getImageData(0, 0, imgW, imgH).data;
 
-      // Sample darkness inside inner core of a bubble (avoids printed circular outline)
       function sampleBubbleDarkness(cx, cy, radius) {
         const r = Math.max(3, Math.round(radius));
         let sumDark = 0;
         let cnt = 0;
-        // Also estimate local paper brightness just outside the bubble
         const outerR = Math.round(r * 2.2);
-        let paperVals = [];
+        const paperVals = [];
         for (let oy = -outerR; oy <= outerR; oy += Math.max(2, Math.round(r * 0.7))) {
           for (let ox = -outerR; ox <= outerR; ox += Math.max(2, Math.round(r * 0.7))) {
             const dist = Math.hypot(ox, oy);
@@ -1640,7 +1786,6 @@
             const idx = (py * imgW + px) * 4;
             const red = pixels[idx], grn = pixels[idx + 1], blu = pixels[idx + 2];
             const lum = (red * 77 + grn * 150 + blu * 29) >> 8;
-            // Boost blue ink slightly so light ballpoint shading is clearly detected
             const blueBoost = blu > red + 18 ? (blu - red) * 0.45 : 0;
             const dark = Math.max(0, (paperBright - lum) + blueBoost);
             sumDark += dark;
@@ -1656,7 +1801,6 @@
       const p1Multi = {};
       const letters = ['A', 'B', 'C', 'D'];
 
-      // Part I: 12 questions
       for (let b = 0; b < 3; b++) {
         for (let row = 0; row < 4; row++) {
           const qNum = String(b * 4 + row + 1);
@@ -1684,7 +1828,6 @@
         }
       }
 
-      // Part II: Câu 13-16, a-d
       const w2 = Math.hypot(corners[5].x - corners[4].x, corners[5].y - corners[4].y);
       const r2 = Math.max(3, w2 * 0.009);
       const p2Ans = {};
@@ -1726,7 +1869,7 @@
     }
 
     /* =====================================================================
-       8. GEMINI AI VISION ENGINE (AUTO FALLBACK + x-goog-api-key HEADER)
+       8. GEMINI AI VISION ENGINE (AUTO FALLBACK + ListModels)
        ===================================================================== */
     function imageToCompressedBase64(img, maxDim) {
       const iw = img.naturalWidth || img.width;
@@ -1763,9 +1906,7 @@
     async function fetchAvailableGeminiModels(apiKey) {
       const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
         method: 'GET',
-        headers: {
-          'x-goog-api-key': apiKey
-        }
+        headers: { 'x-goog-api-key': apiKey }
       });
       if (!res.ok) return [];
       const data = await res.json().catch(function () { return {}; });
@@ -1850,16 +1991,13 @@
       const firstHit = await tryList(queue);
       if (firstHit) return firstHit;
 
-      // Tự động gọi ListModels để dò chính xác model đang mở cho khóa API này
       try {
         const discovered = await fetchAvailableGeminiModels(apiKey);
         if (discovered.length > 0) {
           const secondHit = await tryList(discovered);
           if (secondHit) return secondHit;
         }
-      } catch (e) {
-        // Bỏ qua lỗi phụ từ ListModels và trả về lỗi chính
-      }
+      } catch (e) {}
 
       throw lastErr || new Error('Không tìm thấy model Gemini khả dụng cho khóa API này.');
     }
@@ -1888,14 +2026,11 @@
               { inline_data: { mime_type: 'image/jpeg', data: b64 } }
             ]
           }],
-          generationConfig: {
-            temperature: 0.1
-          }
+          generationConfig: { temperature: 0.1 }
         });
 
         const parts = result.data && result.data.candidates && result.data.candidates[0] && result.data.candidates[0].content && result.data.candidates[0].content.parts;
         const rawText = (parts && parts[0] && parts[0].text) ? parts[0].text : '';
-        // Strip markdown code fences without using literal triple backticks in script
         const fence3 = String.fromCharCode(96, 96, 96);
         const cleaned = rawText
           .split(fence3 + 'json').join('')
@@ -1993,7 +2128,6 @@
       const keyObj = getActiveAnswerKey();
       const lineScale = Math.max(1.5, iw / 420);
 
-      // Draw Part I & Part II dashed quad frames
       function drawQuad(pts, strokeColor) {
         ctx.save();
         ctx.strokeStyle = strokeColor;
@@ -2009,7 +2143,6 @@
       drawQuad(currentCorners.slice(0, 4), '#2563eb');
       drawQuad(currentCorners.slice(4, 8), '#059669');
 
-      // Draw bubble overlays (green = correct, red = wrong, amber = correct answer hint)
       const w1 = Math.hypot(currentCorners[1].x - currentCorners[0].x, currentCorners[1].y - currentCorners[0].y);
       const r1 = Math.max(5, w1 * 0.0155);
       const letters = ['A', 'B', 'C', 'D'];
@@ -2076,7 +2209,6 @@
         }
       }
 
-      // Draw 8 draggable numbered corner handles
       const handleR = Math.max(10, iw * 0.017);
       for (let i = 0; i < 8; i++) {
         const pt = currentCorners[i];
@@ -2122,7 +2254,6 @@
 
     async function processNewSheetImage(img) {
       loadedImage = img;
-      // Always detect corners right away so overlay is aligned
       const det = detectEightCorners(img);
       currentCorners = det.corners;
 
@@ -2156,7 +2287,7 @@
     }
 
     /* =====================================================================
-       10. SYNTHETIC SAMPLE EXAM SHEET GENERATOR (MATCHES REAL SCHOOL FORM)
+       10. SYNTHETIC SAMPLE EXAM SHEET GENERATOR
        ===================================================================== */
     function loadSampleTestSheet() {
       const c = document.createElement('canvas');
@@ -2164,13 +2295,11 @@
       c.height = 1120;
       const ctx = c.getContext('2d');
 
-      // White A4 paper background
       ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(28, 24, c.width - 56, c.height - 48);
 
-      // Header text
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 22px Inter, sans-serif';
       ctx.textAlign = 'center';
@@ -2183,13 +2312,11 @@
       const corners = getDefaultCorners(c.width, c.height);
       const sq = 16;
 
-      // Draw 8 solid black square fiducial markers
       ctx.fillStyle = '#0f172a';
       for (let i = 0; i < 8; i++) {
         ctx.fillRect(corners[i].x - sq / 2, corners[i].y - sq / 2, sq, sq);
       }
 
-      // Draw Part I borders & bubbles
       const keyObj = getActiveAnswerKey();
       const letters = ['A', 'B', 'C', 'D'];
       const w1 = corners[1].x - corners[0].x;
@@ -2202,7 +2329,6 @@
         const pRight = bilinearPoint(corners[0], corners[1], corners[2], corners[3], P1_BLOCKS_U[b][3] + 0.035, 0.98);
         ctx.strokeRect(pLeft.x, pLeft.y, pRight.x - pLeft.x, pRight.y - pLeft.y);
 
-        // Header A B C D
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 13px Inter, sans-serif';
         ctx.textAlign = 'center';
@@ -2219,7 +2345,6 @@
           ctx.textAlign = 'right';
           ctx.fillText('Câu ' + qNum, lp.x, lp.y + 4);
 
-          // Sample student fills mostly correct answers (10/12 correct)
           const correct = (keyObj.p1 && keyObj.p1[qNum]) || 'A';
           const chosen = (qNum === '4' || qNum === '10') ? (correct === 'A' ? 'B' : 'A') : correct;
 
@@ -2238,7 +2363,6 @@
         }
       }
 
-      // Part II Header
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 17px Inter, sans-serif';
       ctx.textAlign = 'left';
@@ -2292,7 +2416,6 @@
         }
       }
 
-      // Part III Dotted Essay Lines (simulates full A4 page!)
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 17px Inter, sans-serif';
       ctx.textAlign = 'left';
@@ -2388,7 +2511,6 @@
       const keyObj = getActiveAnswerKey();
       const letters = ['A', 'B', 'C', 'D'];
 
-      // Part I Review Grid
       const p1Grid = document.getElementById('p1-review-grid');
       p1Grid.innerHTML = '';
       for (let i = 1; i <= 12; i++) {
@@ -2435,7 +2557,6 @@
         p1Grid.appendChild(row);
       }
 
-      // Part II Review Grid
       const p2Grid = document.getElementById('p2-review-grid');
       p2Grid.innerHTML = '';
       const subKeys = ['a', 'b', 'c', 'd'];
@@ -2510,7 +2631,6 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ records: recordsList })
         });
-        // Mark synced locally
         const ids = {};
         recordsList.forEach(function (r) { ids[r.id] = true; });
         results.forEach(function (r) { if (ids[r.id]) r.synced = true; });
@@ -2554,7 +2674,6 @@
         synced: false
       };
 
-      // Update existing student in same class or push new
       const existIdx = results.findIndex(function (r) {
         return r.lop === rec.lop && r.name.toLowerCase() === rec.name.toLowerCase() && (r.sbd === rec.sbd || !rec.sbd);
       });
@@ -2588,9 +2707,8 @@
           const firstSheet = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
 
-          // Detect header row within first 6 rows
           let headerIdx = -1;
-          let colMap = { sbd: -1, fullName: -1, hoDem: -1, ten: -1, khoi: -1, lop: -1 };
+          const colMap = { sbd: -1, fullName: -1, hoDem: -1, ten: -1, khoi: -1, lop: -1 };
           for (let r = 0; r < Math.min(6, rows.length); r++) {
             const row = rows[r].map(function (c) { return String(c || '').trim().toLowerCase(); });
             const hasLop = row.some(function (c) { return c.indexOf('lớp') !== -1 || c === 'lop'; });
@@ -2633,9 +2751,7 @@
             const sbd = colMap.sbd !== -1 ? String(row[colMap.sbd] || '').trim() : '';
             const khoi = extractGradeFromClass(lop) || (colMap.khoi !== -1 ? String(row[colMap.khoi] || '').replace(/\D/g, '') : '');
             const uniq = lop + '|' + fullName.toLowerCase();
-            if (!existingMap[uniq]) {
-              added++;
-            }
+            if (!existingMap[uniq]) added++;
             existingMap[uniq] = { sbd: sbd, name: fullName, khoi: khoi, lop: lop };
           }
 
@@ -2647,8 +2763,9 @@
 
           safeSetStorage(STORAGE_KEYS.STUDENTS, students);
           renderStudentStats();
-          populateStudentDropdown();
-          showToast('Đã nạp danh sách thành công! Tổng: ' + students.length + ' HS (+' + added + ' mới).', 'success');
+          updateSyncStatusLabels();
+          populateGradeAndClassSelectors();
+          showToast('Đã nạp danh sách thành công! Tổng: ' + students.length + ' HS (+' + added + ' mới). Nhớ bấm tải du_lieu_chung.json lên GitHub để đồng bộ cho điện thoại!', 'success');
         } catch (err) {
           showToast('Lỗi đọc tệp Excel: ' + err.message, 'error');
         }
@@ -2732,7 +2849,7 @@
     }
 
     /* =====================================================================
-       13. UI RENDERERS (LOGIN, GRADE, CONFIG, RESULTS, PWA DOWNLOADS)
+       13. UI RENDERERS
        ===================================================================== */
     function renderLoginAccounts() {
       const sel = document.getElementById('login-account');
@@ -2753,7 +2870,6 @@
       const allowedGrades = getAllowedGradesForUser(currentUser);
       const allowedClasses = getAllowedClassesForUser(currentUser);
 
-      // Tab 1 selectors
       const selKhoi = document.getElementById('grade-select-khoi');
       const prevKhoi = selKhoi.value;
       selKhoi.innerHTML = '';
@@ -2767,7 +2883,6 @@
 
       updateGradeClassDropdown();
 
-      // Tab 1 Mã đề
       const selMade = document.getElementById('grade-select-made');
       const prevMade = selMade.value;
       selMade.innerHTML = '';
@@ -2779,7 +2894,6 @@
       });
       if (prevMade && answerKeys[prevMade]) selMade.value = prevMade;
 
-      // Tab 3 filter selectors
       const fKhoi = document.getElementById('res-filter-khoi');
       const prevFK = fKhoi.value;
       fKhoi.innerHTML = '<option value="ALL">Tất cả Khối</option>';
@@ -2836,7 +2950,7 @@
       defOpt.value = '';
       defOpt.textContent = classStudents.length
         ? '-- Chọn nhanh HS lớp ' + lop + ' (' + classStudents.length + ' HS) --'
-        : '-- Chưa có DS lớp ' + lop + ' (nhập tay bên dưới) --';
+        : '-- Chưa có DS lớp ' + lop + ' (nhập tay hoặc bấm Cập nhật) --';
       dd.appendChild(defOpt);
 
       classStudents.forEach(function (s, idx) {
@@ -2848,6 +2962,7 @@
         o.textContent = (s.sbd ? '[' + s.sbd + '] ' : '') + s.name + mark;
         dd.appendChild(o);
       });
+      updateSyncStatusLabels();
     }
 
     function renderConfigAnswerKeys() {
@@ -2865,7 +2980,6 @@
       sel.value = activeCode;
       const keyObj = answerKeys[activeCode];
 
-      // Part I grid
       const p1Grid = document.getElementById('cfg-p1-grid');
       p1Grid.innerHTML = '';
       const letters = ['A', 'B', 'C', 'D'];
@@ -2893,7 +3007,6 @@
         p1Grid.appendChild(wrap);
       }
 
-      // Part II grid
       const p2Grid = document.getElementById('cfg-p2-grid');
       p2Grid.innerHTML = '';
       const subKeys = ['a', 'b', 'c', 'd'];
@@ -2938,6 +3051,7 @@
       const summaryEl = document.getElementById('student-class-summary');
       if (!students.length) {
         summaryEl.textContent = 'Chưa có danh sách học sinh. Nạp file Excel (.xlsx/.csv) chuẩn cột: STT, SBD, Họ và tên, Khối, Lớp.';
+        updateSyncStatusLabels();
         return;
       }
       const counts = {};
@@ -2948,6 +3062,7 @@
         return a.localeCompare(b, 'vi', { numeric: true });
       }).map(function (c) { return c + ': ' + counts[c]; });
       summaryEl.textContent = 'Đã nạp ' + Object.keys(counts).length + ' lớp — ' + parts.slice(0, 12).join(', ') + (parts.length > 12 ? '...' : '');
+      updateSyncStatusLabels();
     }
 
     function renderAdminConfigs() {
@@ -2965,10 +3080,8 @@
       ansCol.classList.remove('lg:col-span-12');
       ansCol.classList.add('lg:col-span-7');
 
-      // Student stats
       renderStudentStats();
 
-      // AI Vision config UI
       const keyInput = document.getElementById('cfg-ai-key');
       const keyStatus = document.getElementById('ai-key-status-badge');
       const savedDisplay = document.getElementById('ai-saved-key-display');
@@ -2987,7 +3100,6 @@
         savedDisplay.classList.add('hidden');
       }
 
-      // Google Sheets config UI
       document.getElementById('cfg-sheets-url').value = sheetsConfig.url || '';
       document.getElementById('cfg-sheets-autosync').checked = !!sheetsConfig.autoSync;
       const shBadge = document.getElementById('sheets-status-badge');
@@ -2999,7 +3111,6 @@
         shBadge.className = 'text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full';
       }
 
-      // Teacher accounts list
       const listEl = document.getElementById('admin-accounts-list');
       listEl.innerHTML = '';
       accounts.filter(function (a) { return a.role !== 'admin'; }).forEach(function (acc) {
@@ -3143,7 +3254,7 @@
 
     function downloadPwaServiceWorkerJs() {
       const swLines = [
-        'const CACHE_NAME = "pd-omr-cache-v4";',
+        'const CACHE_NAME = "pd-omr-cache-v5";',
         'const STATIC_ASSETS = ["/", "/index.html", "/manifest.json", "/icon-512.png"];',
         '',
         'self.addEventListener("install", function (e) {',
@@ -3160,11 +3271,24 @@
         'self.addEventListener("fetch", function (e) {',
         '  var url = e.request.url;',
         '  if (e.request.method !== "GET") return;',
-        '  // Network-First for shared data and HTML so APK always receives updates',
-        '  if (url.indexOf("du_lieu_chung.json") !== -1 || url.indexOf("index.html") !== -1 || e.request.mode === "navigate") {',
-        '    e.respondWith(fetch(e.request).then(function (res) {',
-        '      var copy = res.clone();',
-        '      caches.open(CACHE_NAME).then(function (c) { c.put(e.request, copy); });',
+        '  // Always fetch fresh du_lieu_chung.json directly from network (bypass HTTP & SW cache)',
+        '  if (url.indexOf("du_lieu_chung.json") !== -1) {',
+        '    e.respondWith(fetch(e.request, { cache: "no-store" }).then(function (res) {',
+        '      if (res && res.ok) {',
+        '        var copy = res.clone();',
+        '        caches.open(CACHE_NAME).then(function (c) { c.put("/du_lieu_chung.json", copy); });',
+        '      }',
+        '      return res;',
+        '    }).catch(function () { return caches.match("/du_lieu_chung.json"); }));',
+        '    return;',
+        '  }',
+        '  // Network-First for index.html and navigation so Android APK updates immediately',
+        '  if (url.indexOf("index.html") !== -1 || e.request.mode === "navigate") {',
+        '    e.respondWith(fetch(e.request, { cache: "no-store" }).then(function (res) {',
+        '      if (res && res.ok) {',
+        '        var copy = res.clone();',
+        '        caches.open(CACHE_NAME).then(function (c) { c.put(e.request, copy); });',
+        '      }',
         '      return res;',
         '    }).catch(function () { return caches.match(e.request); }));',
         '    return;',
@@ -3232,6 +3356,7 @@
       renderConfigAnswerKeys();
       renderAdminConfigs();
       renderResultsTab();
+      updateSyncStatusLabels();
     }
 
     function enterAppWithUser(user) {
@@ -3313,7 +3438,6 @@
     }
 
     function bindEvents() {
-      // Login form
       document.getElementById('toggle-login-pw').addEventListener('click', function () {
         const inp = document.getElementById('login-password');
         inp.type = inp.type === 'password' ? 'text' : 'password';
@@ -3339,10 +3463,14 @@
         fetchSharedDataFromServer(true);
       });
 
-      // Header buttons
       document.getElementById('btn-header-sync').addEventListener('click', function () {
         fetchSharedDataFromServer(true);
       });
+
+      document.getElementById('btn-inline-sync-students').addEventListener('click', function () {
+        fetchSharedDataFromServer(true);
+      });
+
       document.getElementById('btn-logout').addEventListener('click', function () {
         stopCameraStream();
         currentUser = null;
@@ -3353,7 +3481,6 @@
         document.getElementById('login-screen').classList.remove('hidden');
       });
 
-      // Change Password modal
       document.getElementById('btn-open-changepw').addEventListener('click', function () {
         document.getElementById('cpw-old').value = '';
         document.getElementById('cpw-new').value = '';
@@ -3389,14 +3516,12 @@
         showToast('Đã đổi mật khẩu cá nhân thành công!', 'success');
       });
 
-      // Navigation tabs
       document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           switchTab(btn.getAttribute('data-tab'));
         });
       });
 
-      // Tab 1 selectors
       document.getElementById('grade-select-khoi').addEventListener('change', updateGradeClassDropdown);
       document.getElementById('grade-select-lop').addEventListener('change', populateStudentDropdown);
       document.getElementById('grade-select-made').addEventListener('change', function () {
@@ -3415,7 +3540,6 @@
         }
       });
 
-      // Camera & Image inputs
       document.getElementById('btn-open-camera').addEventListener('click', async function () {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           document.getElementById('input-upload-image').click();
@@ -3478,7 +3602,6 @@
         runOMROnCurrentImage(true);
       });
 
-      // Essay score input
       document.getElementById('input-essay-score').addEventListener('input', function (e) {
         const v = parseFloat(e.target.value);
         currentEssayScore = isNaN(v) ? 0 : Math.max(0, Math.min(3, v));
@@ -3488,7 +3611,6 @@
       document.getElementById('btn-save-result').addEventListener('click', saveCurrentGradeResult);
       document.getElementById('btn-clear-sheet').addEventListener('click', clearCurrentGradeSheet);
 
-      // Tab 2: Answer keys
       document.getElementById('cfg-select-made').addEventListener('change', renderConfigAnswerKeys);
       document.getElementById('btn-add-made').addEventListener('click', function () {
         const codes = Object.keys(answerKeys).map(Number).filter(function (n) { return !isNaN(n); });
@@ -3547,7 +3669,6 @@
         showToast('Đã lưu đáp án Mã đề ' + code + '!', 'success');
       });
 
-      // Tab 2: Admin Shared Data Sync
       document.getElementById('btn-export-shared-json').addEventListener('click', exportSharedJsonFile);
       document.getElementById('input-import-shared-json').addEventListener('change', function (e) {
         const f = e.target.files && e.target.files[0];
@@ -3565,7 +3686,6 @@
         e.target.value = '';
       });
 
-      // Tab 2: Student list Excel
       document.getElementById('input-import-students').addEventListener('change', function (e) {
         importStudentsFromFile(e.target.files && e.target.files[0]);
         e.target.value = '';
@@ -3581,7 +3701,6 @@
         });
       });
 
-      // Tab 2: AI Vision config
       document.getElementById('btn-toggle-ai-key').addEventListener('click', function () {
         const inp = document.getElementById('cfg-ai-key');
         inp.type = inp.type === 'password' ? 'text' : 'password';
@@ -3622,7 +3741,6 @@
         }
       });
 
-      // Tab 2: Google Sheets config & Script modal
       document.getElementById('btn-save-sheets').addEventListener('click', function () {
         sheetsConfig.url = document.getElementById('cfg-sheets-url').value.trim();
         sheetsConfig.autoSync = document.getElementById('cfg-sheets-autosync').checked;
@@ -3665,7 +3783,6 @@
         showToast('Đã lưu mã Google Apps Script!', 'success');
       });
 
-      // Tab 2: Save teacher class assignments
       document.getElementById('btn-save-accounts').addEventListener('click', function () {
         document.querySelectorAll('[data-acc-name]').forEach(function (inp) {
           const id = inp.getAttribute('data-acc-name');
@@ -3688,12 +3805,10 @@
         showToast('Đã lưu thông tin & phân công lớp giáo viên!', 'success');
       });
 
-      // Tab 2: PWA export files
       document.getElementById('btn-dl-icon').addEventListener('click', downloadPwaIconPng);
       document.getElementById('btn-dl-manifest').addEventListener('click', downloadPwaManifestJson);
       document.getElementById('btn-dl-sw').addEventListener('click', downloadPwaServiceWorkerJs);
 
-      // Tab 3: Filters & exports
       document.getElementById('res-filter-khoi').addEventListener('change', renderResultsTab);
       document.getElementById('res-filter-lop').addEventListener('change', renderResultsTab);
       document.getElementById('res-filter-search').addEventListener('input', renderResultsTab);
@@ -3721,7 +3836,6 @@
         });
       });
 
-      // Confirm modal buttons
       document.getElementById('btn-confirm-cancel').addEventListener('click', function () {
         confirmCallback = null;
         document.getElementById('modal-confirm').classList.add('hidden');
@@ -3733,6 +3847,13 @@
         if (typeof fn === 'function') fn();
       });
 
+      // Automatically re-sync whenever Android APK returns to foreground
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          fetchSharedDataFromServer(false);
+        }
+      });
+
       bindCanvasPointerEvents();
     }
 
@@ -3742,22 +3863,22 @@
     function initApp() {
       loadLocalState();
       renderLoginAccounts();
+      updateSyncStatusLabels();
       bindEvents();
 
-      // Restore previous login session if present
       const sess = safeGetStorage(STORAGE_KEYS.SESSION, null);
       if (sess && sess.id) {
         const found = accounts.find(function (a) { return a.id === sess.id; });
         if (found) enterAppWithUser(found);
       }
 
-      // Register Service Worker on deployed HTTPS / localhost (skip preview sandboxes)
       const isPreviewSandbox = /googleusercontent|about:|blob:|file:/i.test(location.href);
       if ('serviceWorker' in navigator && !isPreviewSandbox && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('/sw.js').catch(function () {});
+        navigator.serviceWorker.register('/sw.js').then(function (reg) {
+          reg.update().catch(function () {});
+        }).catch(function () {});
       }
 
-      // Background sync shared school data
       fetchSharedDataFromServer(false);
     }
 
