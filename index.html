@@ -263,7 +263,7 @@
         <!-- Main Split: Left Canvas / Right Scoring & Details -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <!-- Left Column: Camera / Image / OMR Canvas -->
-          <div class="lg:col-span-7 card-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="lg:col-span-6 card-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-sm font-extrabold text-slate-800">Ảnh phiếu bài làm &amp; 8 điểm định vị</h2>
               <span id="scan-status-badge" class="inline-flex items-center rounded-full bg-slate-100 text-slate-600 px-3 py-1 text-xs font-semibold">
@@ -348,7 +348,7 @@
           </div>
 
           <!-- Right Column: Score Summary, Part I, Part II, Essay, Save -->
-          <div class="lg:col-span-5 space-y-4">
+          <div class="lg:col-span-6 space-y-4">
             <!-- Score Summary Card -->
             <div class="rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-800 text-white p-4 shadow-md">
               <div class="flex items-center justify-between gap-2 mb-3">
@@ -396,7 +396,7 @@
                 <h3 class="text-sm font-extrabold text-slate-800">I. Trắc nghiệm (Câu 1 – 12)</h3>
                 <span id="p1-correct-count" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0/12 đúng</span>
               </div>
-              <div id="p1-review-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div id="p1-review-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
             </div>
 
             <!-- Part II: True/False 13-16 -->
@@ -449,7 +449,7 @@
             <!-- Part I Key Editor -->
             <div>
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Phần I: Câu 1 – 12 (A / B / C / D)</h3>
-              <div id="cfg-p1-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+              <div id="cfg-p1-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
             </div>
 
             <!-- Part II Key Editor -->
@@ -2667,48 +2667,61 @@
 
       const p1Grid = document.getElementById('p1-review-grid');
       p1Grid.innerHTML = '';
-      for (let i = 1; i <= 12; i++) {
-        const qk = String(i);
-        const stu = currentP1Answers[qk] || '';
-        const isMulti = !!currentP1Multi[qk];
-        const corr = (keyObj.p1 && keyObj.p1[qk]) || '';
-        const isRight = !isMulti && stu && stu === corr;
+      for (let g = 0; g < 3; g++) {
+        const startQ = g * 4 + 1;
+        const endQ = startQ + 3;
+        const groupBox = document.createElement('div');
+        groupBox.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-2 space-y-1.5';
 
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 ' +
-          (isRight ? 'bg-emerald-50/70 border-emerald-200' : (stu || isMulti ? 'bg-red-50/70 border-red-200' : 'bg-slate-50 border-slate-200'));
+        const groupHeader = document.createElement('div');
+        groupHeader.className = 'text-[11px] font-extrabold text-blue-700 uppercase tracking-wide text-center pb-1 border-b border-slate-200/80';
+        groupHeader.textContent = 'Câu ' + startQ + ' – ' + endQ;
+        groupBox.appendChild(groupHeader);
 
-        const label = document.createElement('span');
-        label.className = 'text-xs font-extrabold w-12 shrink-0 ' + (isRight ? 'text-emerald-700' : 'text-slate-700');
-        label.textContent = 'C' + qk + (isMulti ? '⚠' : '');
-        row.appendChild(label);
+        for (let i = startQ; i <= endQ; i++) {
+          const qk = String(i);
+          const stu = currentP1Answers[qk] || '';
+          const isMulti = !!currentP1Multi[qk];
+          const corr = (keyObj.p1 && keyObj.p1[qk]) || '';
+          const isRight = !isMulti && stu && stu === corr;
 
-        const btnWrap = document.createElement('div');
-        btnWrap.className = 'flex gap-1';
-        for (let c = 0; c < 4; c++) {
-          const opt = letters[c];
-          const b = document.createElement('button');
-          b.type = 'button';
-          let cls = 'ans-btn w-7 h-7 rounded-lg text-xs font-extrabold border ';
-          if (stu === opt && !isMulti) {
-            cls += isRight ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-red-600 text-white border-red-600';
-          } else if (corr === opt) {
-            cls += 'bg-amber-50 text-amber-800 border-amber-400';
-          } else {
-            cls += 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-1 rounded-lg border px-1.5 py-1 ' +
+            (isRight ? 'bg-emerald-50/80 border-emerald-200' : (stu || isMulti ? 'bg-red-50/80 border-red-200' : 'bg-white border-slate-200'));
+
+          const label = document.createElement('span');
+          label.className = 'text-[11px] font-extrabold min-w-[26px] shrink-0 whitespace-nowrap ' + (isRight ? 'text-emerald-700' : 'text-slate-700');
+          label.textContent = 'C' + qk + (isMulti ? '⚠' : '');
+          row.appendChild(label);
+
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'flex items-center gap-0.5 flex-1 justify-end';
+          for (let c = 0; c < 4; c++) {
+            const opt = letters[c];
+            const b = document.createElement('button');
+            b.type = 'button';
+            let cls = 'ans-btn flex-1 max-w-[36px] sm:max-w-[28px] h-7 sm:h-6 xl:h-7 rounded-md text-xs sm:text-[11px] xl:text-xs font-extrabold border flex items-center justify-center ';
+            if (stu === opt && !isMulti) {
+              cls += isRight ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-red-600 text-white border-red-600';
+            } else if (corr === opt) {
+              cls += 'bg-amber-50 text-amber-800 border-amber-400';
+            } else {
+              cls += 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+            }
+            b.className = cls;
+            b.textContent = opt;
+            b.addEventListener('click', function () {
+              currentP1Multi[qk] = false;
+              currentP1Answers[qk] = (currentP1Answers[qk] === opt) ? '' : opt;
+              renderCanvasOverlay();
+              renderGradingPanels();
+            });
+            btnWrap.appendChild(b);
           }
-          b.className = cls;
-          b.textContent = opt;
-          b.addEventListener('click', function () {
-            currentP1Multi[qk] = false;
-            currentP1Answers[qk] = (currentP1Answers[qk] === opt) ? '' : opt;
-            renderCanvasOverlay();
-            renderGradingPanels();
-          });
-          btnWrap.appendChild(b);
+          row.appendChild(btnWrap);
+          groupBox.appendChild(row);
         }
-        row.appendChild(btnWrap);
-        p1Grid.appendChild(row);
+        p1Grid.appendChild(groupBox);
       }
 
       const p2Grid = document.getElementById('p2-review-grid');
@@ -3154,28 +3167,41 @@
       const p1Grid = document.getElementById('cfg-p1-grid');
       p1Grid.innerHTML = '';
       const letters = ['A', 'B', 'C', 'D'];
-      for (let i = 1; i <= 12; i++) {
-        const qk = String(i);
-        const cur = (keyObj.p1 && keyObj.p1[qk]) || 'A';
-        const wrap = document.createElement('div');
-        wrap.className = 'flex items-center justify-between gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5';
-        const lbl = document.createElement('span');
-        lbl.className = 'text-xs font-bold text-slate-700';
-        lbl.textContent = 'Câu ' + qk;
-        wrap.appendChild(lbl);
+      for (let g = 0; g < 3; g++) {
+        const startQ = g * 4 + 1;
+        const endQ = startQ + 3;
+        const groupBox = document.createElement('div');
+        groupBox.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-2 space-y-1.5';
 
-        const sEl = document.createElement('select');
-        sEl.dataset.p1q = qk;
-        sEl.className = 'cfg-p1-sel rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold text-blue-700';
-        letters.forEach(function (L) {
-          const op = document.createElement('option');
-          op.value = L;
-          op.textContent = L;
-          if (cur === L) op.selected = true;
-          sEl.appendChild(op);
-        });
-        wrap.appendChild(sEl);
-        p1Grid.appendChild(wrap);
+        const groupHeader = document.createElement('div');
+        groupHeader.className = 'text-[11px] font-extrabold text-blue-700 uppercase tracking-wide text-center pb-1 border-b border-slate-200/80';
+        groupHeader.textContent = 'Câu ' + startQ + ' – ' + endQ;
+        groupBox.appendChild(groupHeader);
+
+        for (let i = startQ; i <= endQ; i++) {
+          const qk = String(i);
+          const cur = (keyObj.p1 && keyObj.p1[qk]) || 'A';
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-center justify-between gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5';
+          const lbl = document.createElement('span');
+          lbl.className = 'text-xs font-bold text-slate-700';
+          lbl.textContent = 'Câu ' + qk;
+          wrap.appendChild(lbl);
+
+          const sEl = document.createElement('select');
+          sEl.dataset.p1q = qk;
+          sEl.className = 'cfg-p1-sel rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-extrabold text-blue-700';
+          letters.forEach(function (L) {
+            const op = document.createElement('option');
+            op.value = L;
+            op.textContent = L;
+            if (cur === L) op.selected = true;
+            sEl.appendChild(op);
+          });
+          wrap.appendChild(sEl);
+          groupBox.appendChild(wrap);
+        }
+        p1Grid.appendChild(groupBox);
       }
 
       const p2Grid = document.getElementById('cfg-p2-grid');
