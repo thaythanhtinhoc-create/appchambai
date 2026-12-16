@@ -277,6 +277,7 @@
                 <span>📷</span>
                 <span>Chụp ảnh phiếu</span>
               </button>
+              <input id="input-native-camera" type="file" accept="image/*" capture="environment" class="hidden" />
               <label class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 text-xs sm:text-sm cursor-pointer shadow-sm transition">
                 <span>🖼️</span>
                 <span>Chọn ảnh</span>
@@ -288,19 +289,13 @@
               </button>
             </div>
 
-            <!-- Live Camera Panel -->
+            <!-- Live Camera Panel (Desktop / Non-zoomed Full View) -->
             <div id="camera-panel" class="hidden relative rounded-2xl overflow-hidden bg-black border border-slate-700">
-              <video id="camera-video" autoplay playsinline muted class="w-full max-h-[60vh] object-cover"></video>
-              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-5">
-                <div class="w-full max-w-md aspect-[1.25/1] border-2 border-dashed border-emerald-400/90 rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)] flex flex-col justify-between p-2">
-                  <div class="text-center text-[11px] font-bold text-emerald-300 bg-black/50 rounded px-2 py-0.5 self-center">
-                    Canh 8 ô vuông đen Phần I &amp; II vào trong khung
-                  </div>
-                  <div class="w-full border-t border-dashed border-emerald-300/60"></div>
-                  <div class="text-center text-[11px] font-semibold text-white/90 bg-black/50 rounded px-2 py-0.5 self-center">
-                    Giữ điện thoại song song mặt giấy
-                  </div>
-                </div>
+              <video id="camera-video" autoplay playsinline muted class="w-full max-h-[68vh] object-contain bg-black"></video>
+              <div id="camera-zoom-bar" class="hidden absolute top-3 inset-x-4 flex items-center justify-center gap-2 bg-black/55 backdrop-blur-xs rounded-full px-3 py-1.5 text-white text-xs">
+                <span class="font-bold">Zoom</span>
+                <input id="camera-zoom-slider" type="range" min="1" max="3" step="0.1" value="1" class="w-36 accent-emerald-400" />
+                <span id="camera-zoom-val" class="font-mono font-bold w-9 text-right">1.0x</span>
               </div>
               <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-3 px-4">
                 <button type="button" id="btn-capture-photo" class="rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-6 py-3 text-sm shadow-lg">
@@ -316,8 +311,8 @@
             <div id="sheet-canvas-wrap">
               <div id="canvas-empty-hint" class="text-center p-8 text-slate-400">
                 <p class="text-3xl mb-2">📄</p>
-                <p class="text-sm font-semibold text-slate-300">Chụp ảnh hoặc chọn ảnh phiếu bài làm</p>
-                <p class="text-xs text-slate-400 mt-1">Hỗ trợ cả ảnh chụp nguyên trang A4 dọc và ảnh chụp ngang</p>
+                <p class="text-sm font-semibold text-slate-300">Bấm "Chụp ảnh phiếu" để mở Camera gốc của điện thoại</p>
+                <p class="text-xs text-slate-400 mt-1">Hỗ trợ đầy đủ góc rộng, lấy nét chạm tay, chụp nguyên trang A4 dọc hoặc ngang</p>
               </div>
               <canvas id="sheet-canvas" class="hidden"></canvas>
 
@@ -912,13 +907,20 @@
     let currentEssayScore = 0;
     let currentScanSource = 'none';
     let cameraStream = null;
+    let cameraVideoTrack = null;
     let confirmCallback = null;
     let toastTimer = null;
     let isSyncingNow = false;
 
     /* =====================================================================
-       4. SAFE STORAGE & ENCODING HELPERS
+       4. SAFE STORAGE, DEVICE & ENCODING HELPERS
        ===================================================================== */
+    function isMobileOrTablet() {
+      const ua = navigator.userAgent || '';
+      return /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
     function safeGetStorage(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -1052,6 +1054,40 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
 
+    /* Safely downscale huge native phone photos (12MP-50MP) so Android APK runs fast & never crashes */
+    function loadImageFileNormalized(file, onReady) {
+      if (!file) return;
+      const objUrl = URL.createObjectURL(file);
+      const rawImg = new Image();
+      rawImg.onload = function () {
+        const iw = rawImg.naturalWidth || rawImg.width;
+        const ih = rawImg.naturalHeight || rawImg.height;
+        const maxSide = 1800;
+        if (Math.max(iw, ih) <= maxSide) {
+          URL.revokeObjectURL(objUrl);
+          onReady(rawImg);
+          return;
+        }
+        const scale = maxSide / Math.max(iw, ih);
+        const c = document.createElement('canvas');
+        c.width = Math.round(iw * scale);
+        c.height = Math.round(ih * scale);
+        const ctx = c.getContext('2d');
+        ctx.drawImage(rawImg, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(objUrl);
+
+        const normImg = new Image();
+        normImg.onload = function () { onReady(normImg); };
+        normImg.onerror = function () { onReady(rawImg); };
+        normImg.src = c.toDataURL('image/jpeg', 0.92);
+      };
+      rawImg.onerror = function () {
+        URL.revokeObjectURL(objUrl);
+        showToast('Không thể đọc tệp ảnh này, vui lòng thử lại.', 'error');
+      };
+      rawImg.src = objUrl;
+    }
+
     /* =====================================================================
        5. STATE LOADING & PERMISSIONS
        ===================================================================== */
@@ -1165,7 +1201,6 @@
       const changed = [];
       let receivedStudentList = null;
 
-      // Support both new (students) and legacy (studentRoster / roster / danhSachHocSinh) keys
       if (Array.isArray(payload.students)) {
         receivedStudentList = payload.students;
       } else if (Array.isArray(payload.studentRoster)) {
@@ -1276,7 +1311,6 @@
 
       isSyncingNow = true;
       try {
-        // Trigger Android PWA Service Worker update check when user taps Sync manually
         if (isManual && 'serviceWorker' in navigator) {
           navigator.serviceWorker.getRegistration().then(function (reg) {
             if (reg) reg.update().catch(function () {});
@@ -1300,9 +1334,7 @@
               res = attempt;
               break;
             }
-          } catch (netErr) {
-            // Try next candidate path
-          }
+          } catch (netErr) {}
         }
 
         if (!res) {
@@ -1322,7 +1354,7 @@
           data = JSON.parse(text);
         } catch (parseErr) {
           if (isManual) {
-            showToast('Tệp du_lieu_chung.json trên máy chủ không đúng định dạng JSON (có thể bị trả về trang HTML).', 'error');
+            showToast('Tệp du_lieu_chung.json trên máy chủ không đúng định dạng JSON.', 'error');
           }
           return;
         }
@@ -3271,7 +3303,6 @@
         'self.addEventListener("fetch", function (e) {',
         '  var url = e.request.url;',
         '  if (e.request.method !== "GET") return;',
-        '  // Always fetch fresh du_lieu_chung.json directly from network (bypass HTTP & SW cache)',
         '  if (url.indexOf("du_lieu_chung.json") !== -1) {',
         '    e.respondWith(fetch(e.request, { cache: "no-store" }).then(function (res) {',
         '      if (res && res.ok) {',
@@ -3282,7 +3313,6 @@
         '    }).catch(function () { return caches.match("/du_lieu_chung.json"); }));',
         '    return;',
         '  }',
-        '  // Network-First for index.html and navigation so Android APK updates immediately',
         '  if (url.indexOf("index.html") !== -1 || e.request.mode === "navigate") {',
         '    e.respondWith(fetch(e.request, { cache: "no-store" }).then(function (res) {',
         '      if (res && res.ok) {',
@@ -3302,7 +3332,7 @@
     }
 
     /* =====================================================================
-       14. TAB SWITCHING, SESSION & EVENT BINDINGS
+       14. TAB SWITCHING, SESSION, CAMERA & EVENT BINDINGS
        ===================================================================== */
     function switchTab(tabName) {
       ['grade', 'config', 'results'].forEach(function (t) {
@@ -3373,7 +3403,46 @@
         cameraStream.getTracks().forEach(function (t) { t.stop(); });
         cameraStream = null;
       }
+      cameraVideoTrack = null;
+      document.getElementById('camera-zoom-bar').classList.add('hidden');
       document.getElementById('camera-panel').classList.add('hidden');
+    }
+
+    async function openDesktopLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('input-native-camera').click();
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        const vid = document.getElementById('camera-video');
+        vid.srcObject = cameraStream;
+        document.getElementById('camera-panel').classList.remove('hidden');
+
+        const tracks = cameraStream.getVideoTracks();
+        cameraVideoTrack = tracks && tracks[0] ? tracks[0] : null;
+        if (cameraVideoTrack && typeof cameraVideoTrack.getCapabilities === 'function') {
+          const caps = cameraVideoTrack.getCapabilities();
+          if (caps && caps.zoom && caps.zoom.max > caps.zoom.min) {
+            const minZ = caps.zoom.min;
+            const maxZ = Math.min(caps.zoom.max, 4);
+            const slider = document.getElementById('camera-zoom-slider');
+            slider.min = String(minZ);
+            slider.max = String(maxZ);
+            slider.step = String(caps.zoom.step || 0.1);
+            slider.value = String(minZ);
+            document.getElementById('camera-zoom-val').textContent = Number(minZ).toFixed(1) + 'x';
+            document.getElementById('camera-zoom-bar').classList.remove('hidden');
+            cameraVideoTrack.applyConstraints({ advanced: [{ zoom: minZ }] }).catch(function () {});
+          }
+        }
+      } catch (err) {
+        showToast('Chuyển sang mở máy ảnh / chọn ảnh từ thiết bị.', 'warn');
+        document.getElementById('input-native-camera').click();
+      }
     }
 
     function bindCanvasPointerEvents() {
@@ -3540,22 +3609,20 @@
         }
       });
 
-      document.getElementById('btn-open-camera').addEventListener('click', async function () {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          document.getElementById('input-upload-image').click();
+      /* On mobile/tablet: open the phone's native Camera app directly (full wide-angle, autofocus, flash, no zoom crop) */
+      document.getElementById('btn-open-camera').addEventListener('click', function () {
+        if (isMobileOrTablet()) {
+          document.getElementById('input-native-camera').click();
           return;
         }
-        try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-            audio: false
-          });
-          const vid = document.getElementById('camera-video');
-          vid.srcObject = cameraStream;
-          document.getElementById('camera-panel').classList.remove('hidden');
-        } catch (err) {
-          showToast('Không mở được Camera trực tiếp, chuyển sang chọn ảnh từ thiết bị.', 'warn');
-          document.getElementById('input-upload-image').click();
+        openDesktopLiveCamera();
+      });
+
+      document.getElementById('camera-zoom-slider').addEventListener('input', function (e) {
+        const val = parseFloat(e.target.value);
+        document.getElementById('camera-zoom-val').textContent = val.toFixed(1) + 'x';
+        if (cameraVideoTrack && typeof cameraVideoTrack.applyConstraints === 'function') {
+          cameraVideoTrack.applyConstraints({ advanced: [{ zoom: val }] }).catch(function () {});
         }
       });
 
@@ -3574,18 +3641,17 @@
         img.src = c.toDataURL('image/jpeg', 0.92);
       });
 
-      document.getElementById('input-upload-image').addEventListener('change', function (e) {
+      function handleSelectedImageFile(e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () { processNewSheetImage(img); };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+        loadImageFileNormalized(file, function (img) {
+          processNewSheetImage(img);
+        });
         e.target.value = '';
-      });
+      }
+
+      document.getElementById('input-native-camera').addEventListener('change', handleSelectedImageFile);
+      document.getElementById('input-upload-image').addEventListener('change', handleSelectedImageFile);
 
       document.getElementById('btn-load-sample').addEventListener('click', loadSampleTestSheet);
       document.getElementById('btn-rescan-ai').addEventListener('click', function () {
@@ -3847,7 +3913,6 @@
         if (typeof fn === 'function') fn();
       });
 
-      // Automatically re-sync whenever Android APK returns to foreground
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') {
           fetchSharedDataFromServer(false);
