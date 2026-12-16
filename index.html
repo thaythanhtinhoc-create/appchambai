@@ -423,6 +423,15 @@
               </div>
             </div>
 
+            <!-- Exam Name Editor -->
+            <div class="bg-blue-50/70 rounded-xl p-3 border border-blue-200/80 space-y-1.5">
+              <label for="cfg-exam-name" class="block text-xs font-bold text-blue-900">🏷️ Đặt tên đề cho mã đề đang chọn</label>
+              <div class="flex gap-2">
+                <input id="cfg-exam-name" type="text" maxlength="80" placeholder="VD: Kiểm tra Giữa HK1 - Tin học 6..." class="flex-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
+                <button type="button" id="btn-save-exam-name" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 text-xs font-bold shrink-0 transition">Lưu tên</button>
+              </div>
+            </div>
+
             <!-- Quick Paste Helper -->
             <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
               <label class="block text-xs font-bold text-slate-700">Nhập nhanh chuỗi 12 đáp án Phần I (VD: ABCDABCDABCD)</label>
@@ -753,6 +762,30 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: ADD NEW EXAM ==================== -->
+  <div id="modal-add-exam" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">➕ Thêm đề kiểm tra mới</h3>
+        <button type="button" id="btn-close-add-exam" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="new-exam-code" class="block text-xs font-semibold text-slate-600 mb-1">Mã đề *</label>
+          <input id="new-exam-code" type="text" maxlength="20" placeholder="VD: 103, 201, A1..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:border-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label for="new-exam-name" class="block text-xs font-semibold text-slate-600 mb-1">Tên đề (tùy chọn)</label>
+          <input id="new-exam-name" type="text" maxlength="80" placeholder="VD: Giữa HK1 - Tin học 6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:border-blue-600 focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="btn-cancel-add-exam" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 text-xs">Hủy</button>
+        <button type="button" id="btn-submit-add-exam" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 text-xs">Tạo đề mới</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[90%] sm:w-auto px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold text-white text-center toast-animate"></div>
 
@@ -800,6 +833,7 @@
 
     const DEFAULT_ANSWER_KEYS = {
       '101': {
+        name: '',
         p1: { '1':'A','2':'B','3':'C','4':'D','5':'A','6':'B','7':'C','8':'D','9':'A','10':'B','11':'C','12':'D' },
         p2: {
           '13': { a:'Đ', b:'S', c:'Đ', d:'S' },
@@ -809,6 +843,7 @@
         }
       },
       '102': {
+        name: '',
         p1: { '1':'B','2':'C','3':'D','4':'A','5':'B','6':'C','7':'D','8':'A','9':'B','10':'C','11':'D','12':'A' },
         p2: {
           '13': { a:'S', b:'Đ', c:'Đ', d:'S' },
@@ -941,6 +976,25 @@
 
     function cloneObj(obj) {
       return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escapeHtml(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getExamName(code) {
+      const obj = answerKeys && answerKeys[code];
+      return (obj && typeof obj.name === 'string') ? obj.name.trim() : '';
+    }
+
+    function formatExamLabel(code) {
+      const name = getExamName(code);
+      return name ? ('Đề ' + code + ' - ' + name) : ('Mã đề ' + code);
     }
 
     function obfuscateKey(key) {
@@ -2657,11 +2711,18 @@
         return false;
       }
       try {
+        const outgoing = recordsList.map(function (r) {
+          const exName = r.examName || getExamName(r.made);
+          return Object.assign({}, r, {
+            made: exName ? (r.made + ' - ' + exName) : r.made,
+            examName: exName || ''
+          });
+        });
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ records: recordsList })
+          body: JSON.stringify({ records: outgoing })
         });
         const ids = {};
         recordsList.forEach(function (r) { ids[r.id] = true; });
@@ -2698,6 +2759,7 @@
         sbd: sbd,
         name: name,
         made: made,
+        examName: getExamName(made),
         p1Score: Number(sc.p1Score.toFixed(2)),
         p2Score: Number(sc.p2Score.toFixed(2)),
         p3Score: Number(sc.p3Score.toFixed(2)),
@@ -2838,7 +2900,7 @@
         if (fKhoi !== 'ALL' && extractGradeFromClass(r.lop) !== fKhoi) return false;
         if (fLop !== 'ALL' && r.lop !== fLop) return false;
         if (fSearch) {
-          const hay = (r.name + ' ' + r.sbd + ' ' + r.lop + ' ' + r.made).toLowerCase();
+          const hay = (r.name + ' ' + r.sbd + ' ' + r.lop + ' ' + r.made + ' ' + (r.examName || getExamName(r.made))).toLowerCase();
           if (hay.indexOf(fSearch) === -1) return false;
         }
         return true;
@@ -2855,9 +2917,10 @@
         exportResultsCsv();
         return;
       }
-      const rows = [['STT', 'Thời gian', 'Khối', 'Lớp', 'SBD', 'Họ và tên', 'Mã đề', 'Phần I', 'Phần II', 'Tự luận', 'Tổng điểm', 'Người chấm']];
+      const rows = [['STT', 'Thời gian', 'Khối', 'Lớp', 'SBD', 'Họ và tên', 'Mã đề', 'Tên đề', 'Phần I', 'Phần II', 'Tự luận', 'Tổng điểm', 'Người chấm']];
       list.forEach(function (r, idx) {
-        rows.push([idx + 1, r.time, r.khoi, r.lop, r.sbd, r.name, r.made, r.p1Score, r.p2Score, r.p3Score, r.totalScore, r.grader]);
+        const exName = r.examName || getExamName(r.made) || '';
+        rows.push([idx + 1, r.time, r.khoi, r.lop, r.sbd, r.name, r.made, exName, r.p1Score, r.p2Score, r.p3Score, r.totalScore, r.grader]);
       });
       const ws = XLSX.utils.aoa_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -2871,9 +2934,10 @@
         showToast('Không có dữ liệu bảng điểm để xuất.', 'warn');
         return;
       }
-      const lines = ['STT,ThoiGian,Khoi,Lop,SBD,HoTen,MaDe,PhanI,PhanII,TuLuan,TongDiem,NguoiCham'];
+      const lines = ['STT,ThoiGian,Khoi,Lop,SBD,HoTen,MaDe,TenDe,PhanI,PhanII,TuLuan,TongDiem,NguoiCham'];
       list.forEach(function (r, idx) {
-        const vals = [idx + 1, r.time, r.khoi, r.lop, r.sbd, r.name, r.made, r.p1Score, r.p2Score, r.p3Score, r.totalScore, r.grader];
+        const exName = r.examName || getExamName(r.made) || '';
+        const vals = [idx + 1, r.time, r.khoi, r.lop, r.sbd, r.name, r.made, exName, r.p1Score, r.p2Score, r.p3Score, r.totalScore, r.grader];
         lines.push(vals.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
       });
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -2918,10 +2982,12 @@
       const selMade = document.getElementById('grade-select-made');
       const prevMade = selMade.value;
       selMade.innerHTML = '';
-      Object.keys(answerKeys).sort().forEach(function (code) {
+      Object.keys(answerKeys).sort(function (a, b) {
+        return a.localeCompare(b, 'vi', { numeric: true });
+      }).forEach(function (code) {
         const o = document.createElement('option');
         o.value = code;
-        o.textContent = 'Mã đề ' + code;
+        o.textContent = formatExamLabel(code);
         selMade.appendChild(o);
       });
       if (prevMade && answerKeys[prevMade]) selMade.value = prevMade;
@@ -3000,17 +3066,22 @@
     function renderConfigAnswerKeys() {
       const sel = document.getElementById('cfg-select-made');
       const prev = sel.value;
-      const codes = Object.keys(answerKeys).sort();
+      const codes = Object.keys(answerKeys).sort(function (a, b) {
+        return a.localeCompare(b, 'vi', { numeric: true });
+      });
       sel.innerHTML = '';
       codes.forEach(function (c) {
         const o = document.createElement('option');
         o.value = c;
-        o.textContent = 'Mã đề ' + c;
+        o.textContent = formatExamLabel(c);
         sel.appendChild(o);
       });
       const activeCode = (prev && answerKeys[prev]) ? prev : codes[0];
       sel.value = activeCode;
       const keyObj = answerKeys[activeCode];
+
+      const nameInp = document.getElementById('cfg-exam-name');
+      if (nameInp) nameInp.value = getExamName(activeCode);
 
       const p1Grid = document.getElementById('cfg-p1-grid');
       p1Grid.innerHTML = '';
@@ -3204,18 +3275,21 @@
       list.forEach(function (r, idx) {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
+        const exName = r.examName || getExamName(r.made);
+        const madeCell = '<div class="font-mono text-xs font-bold text-slate-800">' + escapeHtml(r.made) + '</div>' +
+          (exName ? '<div class="text-[11px] text-slate-500 font-medium leading-tight mt-0.5">' + escapeHtml(exName) + '</div>' : '');
         tr.innerHTML =
           '<td class="py-2.5 px-3 text-slate-500 font-semibold">' + (idx + 1) + '</td>' +
-          '<td class="py-2.5 px-3 font-mono text-xs">' + (r.sbd || '-') + '</td>' +
-          '<td class="py-2.5 px-3 font-bold text-slate-800">' + r.name + '</td>' +
-          '<td class="py-2.5 px-3 font-semibold text-blue-700">' + r.lop + '</td>' +
-          '<td class="py-2.5 px-3 font-mono text-xs">' + r.made + '</td>' +
+          '<td class="py-2.5 px-3 font-mono text-xs">' + escapeHtml(r.sbd || '-') + '</td>' +
+          '<td class="py-2.5 px-3 font-bold text-slate-800">' + escapeHtml(r.name) + '</td>' +
+          '<td class="py-2.5 px-3 font-semibold text-blue-700">' + escapeHtml(r.lop) + '</td>' +
+          '<td class="py-2.5 px-3">' + madeCell + '</td>' +
           '<td class="py-2.5 px-3 text-right">' + Number(r.p1Score).toFixed(2) + '</td>' +
           '<td class="py-2.5 px-3 text-right">' + Number(r.p2Score).toFixed(2) + '</td>' +
           '<td class="py-2.5 px-3 text-right">' + Number(r.p3Score).toFixed(2) + '</td>' +
           '<td class="py-2.5 px-3 text-right font-extrabold ' + (r.totalScore >= 5 ? 'text-emerald-700' : 'text-red-600') + '">' + Number(r.totalScore).toFixed(2) + '</td>' +
           '<td class="py-2.5 px-3 text-center">' + (r.synced ? '<span class="text-emerald-600 font-bold">✓</span>' : '<span class="text-slate-300">—</span>') + '</td>' +
-          '<td class="py-2.5 px-3 text-center"><button type="button" data-del-res="' + r.id + '" class="text-red-500 hover:text-red-700 font-bold px-2 py-1">✕</button></td>';
+          '<td class="py-2.5 px-3 text-center"><button type="button" data-del-res="' + escapeHtml(r.id) + '" class="text-red-500 hover:text-red-700 font-bold px-2 py-1">✕</button></td>';
         tbody.appendChild(tr);
       });
 
@@ -3678,16 +3752,85 @@
       document.getElementById('btn-clear-sheet').addEventListener('click', clearCurrentGradeSheet);
 
       document.getElementById('cfg-select-made').addEventListener('change', renderConfigAnswerKeys);
-      document.getElementById('btn-add-made').addEventListener('click', function () {
-        const codes = Object.keys(answerKeys).map(Number).filter(function (n) { return !isNaN(n); });
-        const nextCode = String((codes.length ? Math.max.apply(null, codes) : 100) + 1);
-        answerKeys[nextCode] = cloneObj(DEFAULT_ANSWER_KEYS['101']);
+
+      function saveCurrentExamName(showFeedback) {
+        const code = document.getElementById('cfg-select-made').value;
+        if (!code || !answerKeys[code]) return;
+        const inp = document.getElementById('cfg-exam-name');
+        const newName = inp ? inp.value.trim() : '';
+        answerKeys[code].name = newName;
         safeSetStorage(STORAGE_KEYS.ANSWER_KEYS, answerKeys);
         renderConfigAnswerKeys();
         populateGradeAndClassSelectors();
-        document.getElementById('cfg-select-made').value = nextCode;
+        renderResultsTab();
+        if (showFeedback) {
+          showToast(newName ? ('Đã đặt tên đề ' + code + ': ' + newName) : ('Đã xóa tên riêng của mã đề ' + code), 'success');
+        }
+      }
+
+      document.getElementById('btn-save-exam-name').addEventListener('click', function () {
+        saveCurrentExamName(true);
+      });
+      document.getElementById('cfg-exam-name').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveCurrentExamName(true);
+        }
+      });
+
+      function openAddExamModal() {
+        const codes = Object.keys(answerKeys).map(Number).filter(function (n) { return !isNaN(n); });
+        const nextCode = String((codes.length ? Math.max.apply(null, codes) : 100) + 1);
+        document.getElementById('new-exam-code').value = nextCode;
+        document.getElementById('new-exam-name').value = '';
+        document.getElementById('modal-add-exam').classList.remove('hidden');
+        setTimeout(function () {
+          const nameEl = document.getElementById('new-exam-name');
+          if (nameEl) nameEl.focus();
+        }, 40);
+      }
+
+      function closeAddExamModal() {
+        document.getElementById('modal-add-exam').classList.add('hidden');
+      }
+
+      function submitNewExam() {
+        const rawCode = document.getElementById('new-exam-code').value.trim();
+        const rawName = document.getElementById('new-exam-name').value.trim();
+        if (!rawCode) {
+          showToast('Vui lòng nhập Mã đề (VD: 103, 201, A1...).', 'warn');
+          document.getElementById('new-exam-code').focus();
+          return;
+        }
+        if (answerKeys[rawCode]) {
+          showToast('Mã đề "' + rawCode + '" đã tồn tại. Vui lòng chọn mã khác.', 'warn');
+          document.getElementById('new-exam-code').focus();
+          return;
+        }
+        const templateKey = cloneObj(DEFAULT_ANSWER_KEYS['101']);
+        templateKey.name = rawName;
+        answerKeys[rawCode] = templateKey;
+        safeSetStorage(STORAGE_KEYS.ANSWER_KEYS, answerKeys);
+        closeAddExamModal();
         renderConfigAnswerKeys();
-        showToast('Đã thêm Mã đề ' + nextCode, 'success');
+        populateGradeAndClassSelectors();
+        document.getElementById('cfg-select-made').value = rawCode;
+        document.getElementById('grade-select-made').value = rawCode;
+        renderConfigAnswerKeys();
+        renderCanvasOverlay();
+        renderGradingPanels();
+        showToast('Đã tạo ' + formatExamLabel(rawCode) + '!', 'success');
+      }
+
+      document.getElementById('btn-add-made').addEventListener('click', openAddExamModal);
+      document.getElementById('btn-close-add-exam').addEventListener('click', closeAddExamModal);
+      document.getElementById('btn-cancel-add-exam').addEventListener('click', closeAddExamModal);
+      document.getElementById('btn-submit-add-exam').addEventListener('click', submitNewExam);
+      document.getElementById('new-exam-code').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); submitNewExam(); }
+      });
+      document.getElementById('new-exam-name').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); submitNewExam(); }
       });
 
       document.getElementById('btn-del-made').addEventListener('click', function () {
@@ -3721,7 +3864,9 @@
 
       document.getElementById('btn-save-keys').addEventListener('click', function () {
         const code = document.getElementById('cfg-select-made').value;
-        if (!answerKeys[code]) answerKeys[code] = { p1: {}, p2: {} };
+        if (!answerKeys[code]) answerKeys[code] = { name: '', p1: {}, p2: {} };
+        const nameInp = document.getElementById('cfg-exam-name');
+        if (nameInp) answerKeys[code].name = nameInp.value.trim();
         document.querySelectorAll('.cfg-p1-sel').forEach(function (s) {
           answerKeys[code].p1[s.dataset.p1q] = s.value;
         });
@@ -3730,9 +3875,12 @@
           answerKeys[code].p2[s.dataset.p2q][s.dataset.p2s] = s.value;
         });
         safeSetStorage(STORAGE_KEYS.ANSWER_KEYS, answerKeys);
+        renderConfigAnswerKeys();
+        populateGradeAndClassSelectors();
         renderCanvasOverlay();
         renderGradingPanels();
-        showToast('Đã lưu đáp án Mã đề ' + code + '!', 'success');
+        renderResultsTab();
+        showToast('Đã lưu đáp án ' + formatExamLabel(code) + '!', 'success');
       });
 
       document.getElementById('btn-export-shared-json').addEventListener('click', exportSharedJsonFile);
