@@ -328,7 +328,12 @@
               <p class="text-[11px] text-slate-500 font-medium">
                 💡 Kéo chấm xanh <span class="font-bold text-blue-600">1–4</span> (Phần I) và <span class="font-bold text-emerald-600">5–8</span> (Phần II) nếu cần tinh chỉnh góc.
               </p>
-              <div class="flex flex-wrap gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="omr-sensitivity-select" class="rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1.5 text-xs font-bold focus:outline-none" title="Điều chỉnh độ nhạy nhận diện ô tô nhạt (OMR)">
+                  <option value="high" selected>👁️ Nhạy cao (Tô nhạt)</option>
+                  <option value="normal">🎯 Chuẩn</option>
+                  <option value="strict">🔒 Chặt (Tô đậm)</option>
+                </select>
                 <button type="button" id="btn-rescan-ai" class="rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 text-xs font-bold transition">
                   ✨ Quét lại AI
                 </button>
@@ -806,7 +811,8 @@
       AI_CONFIG: 'pd_omr_ai_cfg_v2',
       SHEETS_CONFIG: 'pd_omr_sheets_cfg_v2',
       SESSION: 'pd_omr_session_v2',
-      SYNC_META: 'pd_omr_sync_meta_v2'
+      SYNC_META: 'pd_omr_sync_meta_v2',
+      OMR_SENSITIVITY: 'pd_omr_sensitivity_v2'
     };
 
     const ALL_GRADES = ['6', '7', '8', '9'];
@@ -946,7 +952,7 @@
     let confirmCallback = null;
     let toastTimer = null;
     let isSyncingNow = false;
-
+    let omrSensitivity = 'high';
     /* =====================================================================
        4. SAFE STORAGE, DEVICE & ENCODING HELPERS
        ===================================================================== */
@@ -1182,71 +1188,9 @@
       if (savedMeta && typeof savedMeta === 'object') {
         syncMeta = savedMeta;
       }
-    }
-
-    function getEffectivePassword(acc) {
-      if (localPasswords[acc.id]) return localPasswords[acc.id];
-      return acc.password;
-    }
-
-    function getAllKnownClasses() {
-      const set = {};
-      ALL_CLASSES.forEach(function (c) { set[c] = true; });
-      students.forEach(function (s) { if (s.lop) set[s.lop] = true; });
-      return Object.keys(set).sort(function (a, b) {
-        return a.localeCompare(b, 'vi', { numeric: true });
-      });
-    }
-
-    function getAllowedClassesForUser(user) {
-      const allCls = getAllKnownClasses();
-      if (!user || user.role === 'admin') return allCls;
-      if (Array.isArray(user.classes) && user.classes.indexOf('ALL') !== -1) {
-        return allCls;
-      }
-      const normalized = Array.isArray(user.classes)
-        ? user.classes.map(normalizeClassName).filter(Boolean)
-        : [];
-      return normalized;
-    }
-
-    function getAllowedGradesForUser(user) {
-      const allowedCls = getAllowedClassesForUser(user);
-      const set = {};
-      for (let i = 0; i < allowedCls.length; i++) {
-        const g = extractGradeFromClass(allowedCls[i]);
-        if (g) set[g] = true;
-      }
-      return ALL_GRADES.filter(function (g) { return !!set[g]; });
-    }
-
-    /* =====================================================================
-       6. SHARED DATA SYNC (METHOD A: du_lieu_chung.json — ANDROID SAFE)
-       ===================================================================== */
-    function updateSyncStatusLabels() {
-      const loginMeta = document.getElementById('login-sync-meta');
-      if (loginMeta) {
-        if (students.length > 0) {
-          loginMeta.textContent = 'Đang có ' + students.length + ' HS' + (syncMeta.lastSyncedAt ? ' • Đồng bộ: ' + syncMeta.lastSyncedAt : '');
-        } else {
-          loginMeta.textContent = syncMeta.lastSyncedAt
-            ? 'Đã kiểm tra máy chủ lúc ' + syncMeta.lastSyncedAt + ' (0 HS)'
-            : 'Chưa có danh sách học sinh trên máy';
-        }
-      }
-      const inlineCount = document.getElementById('inline-student-count');
-      if (inlineCount) {
-        inlineCount.textContent = students.length + ' HS';
-      }
-      const syncCountLbl = document.getElementById('sync-student-count-lbl');
-      if (syncCountLbl) {
-        syncCountLbl.textContent = students.length + ' HS';
-      }
-      const adminSyncInfo = document.getElementById('admin-sync-status-info');
-      if (adminSyncInfo) {
-        adminSyncInfo.textContent = syncMeta.lastSyncedAt
-          ? 'Lần đồng bộ máy chủ gần nhất: ' + syncMeta.lastSyncedAt + ' (' + (syncMeta.studentCount || 0) + ' HS trên máy chủ).'
-          : 'Mẹo: Sau khi nạp Excel danh sách học sinh, Admin bấm "Tải tệp du_lieu_chung.json" và tải lên GitHub.';
+      const savedSens = safeGetStorage(STORAGE_KEYS.OMR_SENSITIVITY, 'high');
+      if (savedSens === 'high' || savedSens === 'normal' || savedSens === 'strict') {
+        omrSensitivity = savedSens;
       }
     }
 
@@ -1842,26 +1786,40 @@
       ctx.drawImage(img, 0, 0, imgW, imgH);
       const pixels = ctx.getImageData(0, 0, imgW, imgH).data;
 
+      /* Adaptive bubble ink & shading analyzer: handles faint pencil, light blue/purple pen, and partial shading */
       function sampleBubbleDarkness(cx, cy, radius) {
         const r = Math.max(3, Math.round(radius));
-        let sumDark = 0;
-        let cnt = 0;
-        const outerR = Math.round(r * 2.2);
-        const paperVals = [];
-        for (let oy = -outerR; oy <= outerR; oy += Math.max(2, Math.round(r * 0.7))) {
-          for (let ox = -outerR; ox <= outerR; ox += Math.max(2, Math.round(r * 0.7))) {
+        const outerR = Math.round(r * 2.35);
+        const step = Math.max(2, Math.round(r * 0.65));
+        const paperSamples = [];
+
+        for (let oy = -outerR; oy <= outerR; oy += step) {
+          for (let ox = -outerR; ox <= outerR; ox += step) {
             const dist = Math.hypot(ox, oy);
-            if (dist < r * 1.45 || dist > outerR) continue;
+            if (dist < r * 1.55 || dist > outerR) continue;
             const px = Math.round(cx + ox);
             const py = Math.round(cy + oy);
             if (px < 0 || px >= imgW || py < 0 || py >= imgH) continue;
             const idx = (py * imgW + px) * 4;
-            const g = (pixels[idx] * 77 + pixels[idx + 1] * 150 + pixels[idx + 2] * 29) >> 8;
-            paperVals.push(g);
+            const pr = pixels[idx], pg = pixels[idx + 1], pb = pixels[idx + 2];
+            const pl = (pr * 77 + pg * 150 + pb * 29) >> 8;
+            paperSamples.push({ l: pl, r: pr, g: pg, b: pb });
           }
         }
-        paperVals.sort(function (a, b) { return a - b; });
-        const paperBright = paperVals.length ? paperVals[Math.floor(paperVals.length * 0.75)] : 210;
+
+        let paperBright = 215;
+        let paperBMinusR = 0;
+        let paperChroma = 8;
+        if (paperSamples.length > 0) {
+          paperSamples.sort(function (a, b) { return a.l - b.l; });
+          const refSample = paperSamples[Math.min(paperSamples.length - 1, Math.floor(paperSamples.length * 0.82))];
+          paperBright = refSample.l;
+          paperBMinusR = refSample.b - refSample.r;
+          paperChroma = Math.max(refSample.r, refSample.g, refSample.b) - Math.min(refSample.r, refSample.g, refSample.b);
+        }
+
+        const pixScores = [];
+        let sumDark = 0;
 
         for (let dy = -r; dy <= r; dy++) {
           for (let dx = -r; dx <= r; dx++) {
@@ -1872,20 +1830,46 @@
             const idx = (py * imgW + px) * 4;
             const red = pixels[idx], grn = pixels[idx + 1], blu = pixels[idx + 2];
             const lum = (red * 77 + grn * 150 + blu * 29) >> 8;
-            const blueBoost = blu > red + 18 ? (blu - red) * 0.45 : 0;
-            const dark = Math.max(0, (paperBright - lum) + blueBoost);
+            const lumDiff = Math.max(0, paperBright - lum);
+            const blueInk = Math.max(0, (blu - red) - paperBMinusR - 4) * 0.78;
+            const pixChroma = Math.max(red, grn, blu) - Math.min(red, grn, blu);
+            const colorInk = Math.max(0, pixChroma - paperChroma - 6) * 0.35;
+            const dark = lumDiff + blueInk + colorInk;
+            pixScores.push(dark);
             sumDark += dark;
-            cnt++;
           }
         }
-        return cnt > 0 ? sumDark / cnt : 0;
+
+        const n = pixScores.length;
+        if (n === 0) return 0;
+
+        /* Combine overall darkness with trimmed upper-band darkness (10%–52%) to detect faint/partial shading while ignoring speckles */
+        pixScores.sort(function (a, b) { return b - a; });
+        const startIdx = Math.floor(n * 0.10);
+        const endIdx = Math.max(startIdx + 1, Math.floor(n * 0.52));
+        let bandSum = 0;
+        for (let i = startIdx; i < endIdx; i++) {
+          bandSum += pixScores[i];
+        }
+        const meanDark = sumDark / n;
+        const bandDark = bandSum / (endIdx - startIdx);
+        return meanDark * 0.52 + bandDark * 0.48;
       }
 
+      const sensPresets = {
+        high:   { minAbs: 10.5, minDiff: 7.5,  relRatio: 1.42, multiRatio: 0.74, p2Abs: 11.0, p2Diff: 7.8 },
+        normal: { minAbs: 15.0, minDiff: 11.0, relRatio: 1.55, multiRatio: 0.72, p2Abs: 16.0, p2Diff: 11.5 },
+        strict: { minAbs: 22.0, minDiff: 17.0, relRatio: 1.72, multiRatio: 0.68, p2Abs: 24.0, p2Diff: 18.0 }
+      };
+      const cfg = sensPresets[omrSensitivity] || sensPresets.high;
+
       const w1 = Math.hypot(corners[1].x - corners[0].x, corners[1].y - corners[0].y);
-      const r1 = Math.max(3, w1 * 0.0085);
+      const r1 = Math.max(3, w1 * 0.0094);
       const p1Ans = {};
       const p1Multi = {};
       const letters = ['A', 'B', 'C', 'D'];
+      const p1RawRows = [];
+      const allP1Vals = [];
 
       for (let b = 0; b < 3; b++) {
         for (let row = 0; row < 4; row++) {
@@ -1893,32 +1877,46 @@
           const scores = [];
           for (let c = 0; c < 4; c++) {
             const pt = bilinearPoint(corners[0], corners[1], corners[2], corners[3], P1_BLOCKS_U[b][c], P1_ROWS_V[row]);
-            scores.push({ opt: letters[c], val: sampleBubbleDarkness(pt.x, pt.y, r1) });
+            const v = sampleBubbleDarkness(pt.x, pt.y, r1);
+            scores.push({ opt: letters[c], val: v });
+            allP1Vals.push(v);
           }
-          scores.sort(function (a, b2) { return b2.val - a.val; });
-          const baseVal = scores[3].val;
-          const threshold = Math.max(24, baseVal + 20);
-          const marked = scores.filter(function (s) {
-            return s.val >= threshold && s.val >= scores[0].val * 0.68;
-          });
-          if (marked.length === 1) {
-            p1Ans[qNum] = marked[0].opt;
-            p1Multi[qNum] = false;
-          } else if (marked.length > 1) {
-            p1Ans[qNum] = '';
-            p1Multi[qNum] = true;
-          } else {
-            p1Ans[qNum] = '';
-            p1Multi[qNum] = false;
-          }
+          p1RawRows.push({ qNum: qNum, scores: scores });
+        }
+      }
+
+      allP1Vals.sort(function (a, b) { return a - b; });
+      const p1GlobalBlank = allP1Vals.length ? allP1Vals[Math.floor(allP1Vals.length * 0.30)] : 4;
+
+      for (let i = 0; i < p1RawRows.length; i++) {
+        const qNum = p1RawRows[i].qNum;
+        const scores = p1RawRows[i].scores.slice().sort(function (a, b2) { return b2.val - a.val; });
+        const rowBlank = (scores[2].val + scores[3].val) * 0.5;
+        const baseBlank = Math.min(rowBlank, p1GlobalBlank + 8);
+        const threshold = Math.max(cfg.minAbs, baseBlank + cfg.minDiff, baseBlank * cfg.relRatio);
+        const marked = scores.filter(function (s) {
+          return s.val >= threshold && s.val >= scores[0].val * cfg.multiRatio;
+        });
+
+        if (marked.length === 1) {
+          p1Ans[qNum] = marked[0].opt;
+          p1Multi[qNum] = false;
+        } else if (marked.length > 1) {
+          p1Ans[qNum] = '';
+          p1Multi[qNum] = true;
+        } else {
+          p1Ans[qNum] = '';
+          p1Multi[qNum] = false;
         }
       }
 
       const w2 = Math.hypot(corners[5].x - corners[4].x, corners[5].y - corners[4].y);
-      const r2 = Math.max(3, w2 * 0.009);
+      const r2 = Math.max(3, w2 * 0.0098);
       const p2Ans = {};
       const p2Multi = {};
       const subKeys = ['a', 'b', 'c', 'd'];
+      const p2RawRows = [];
+      const allP2Vals = [];
 
       for (let b = 0; b < 4; b++) {
         const qNum = String(13 + b);
@@ -1930,24 +1928,37 @@
           const ptS = bilinearPoint(corners[4], corners[5], corners[6], corners[7], P2_BLOCKS_U[b][1], P2_ROWS_V[row]);
           const valD = sampleBubbleDarkness(ptD.x, ptD.y, r2);
           const valS = sampleBubbleDarkness(ptS.x, ptS.y, r2);
+          p2RawRows.push({ qNum: qNum, sk: sk, valD: valD, valS: valS });
+          allP2Vals.push(valD, valS);
+        }
+      }
 
-          const absThresh = 26;
-          const isD = valD >= absThresh && (valD >= valS * 0.72 || valD - valS > 12);
-          const isS = valS >= absThresh && (valS >= valD * 0.72 || valS - valD > 12);
+      /* At least 50% of Part II bubbles are blank, so the 25th percentile accurately tracks paper baseline */
+      allP2Vals.sort(function (a, b) { return a - b; });
+      const p2GlobalBlank = allP2Vals.length ? allP2Vals[Math.floor(allP2Vals.length * 0.25)] : 4;
 
-          if (isD && isS) {
-            p2Ans[qNum][sk] = '';
-            p2Multi[qNum][sk] = true;
-          } else if (isD) {
-            p2Ans[qNum][sk] = 'Đ';
-            p2Multi[qNum][sk] = false;
-          } else if (isS) {
-            p2Ans[qNum][sk] = 'S';
-            p2Multi[qNum][sk] = false;
-          } else {
-            p2Ans[qNum][sk] = '';
-            p2Multi[qNum][sk] = false;
-          }
+      for (let i = 0; i < p2RawRows.length; i++) {
+        const item = p2RawRows[i];
+        const minVal = Math.min(item.valD, item.valS);
+        const maxVal = Math.max(item.valD, item.valS);
+        const baseBlank = minVal <= p2GlobalBlank + 8 ? Math.max(p2GlobalBlank, minVal) : p2GlobalBlank;
+        const thresh = Math.max(cfg.p2Abs, baseBlank + cfg.p2Diff, baseBlank * cfg.relRatio);
+
+        const isD = item.valD >= thresh && item.valD >= maxVal * cfg.multiRatio;
+        const isS = item.valS >= thresh && item.valS >= maxVal * cfg.multiRatio;
+
+        if (isD && isS) {
+          p2Ans[item.qNum][item.sk] = '';
+          p2Multi[item.qNum][item.sk] = true;
+        } else if (isD) {
+          p2Ans[item.qNum][item.sk] = 'Đ';
+          p2Multi[item.qNum][item.sk] = false;
+        } else if (isS) {
+          p2Ans[item.qNum][item.sk] = 'S';
+          p2Multi[item.qNum][item.sk] = false;
+        } else {
+          p2Ans[item.qNum][item.sk] = '';
+          p2Multi[item.qNum][item.sk] = false;
         }
       }
 
@@ -2095,12 +2106,15 @@
       loadingText.textContent = 'Đang gửi ảnh tới Gemini AI Vision...';
 
       try {
-        const b64 = imageToCompressedBase64(img, 1100);
+        const b64 = imageToCompressedBase64(img, 1500);
         const prompt = [
-          'Bạn là hệ thống đọc phiếu trả lời trắc nghiệm của Trường THCS Phú Định.',
-          'Hãy nhìn thật kỹ các ô tròn được tô đen hoặc tô bút bi xanh trên ảnh:',
-          '- Phần I: 12 câu (Câu 1 đến Câu 12), mỗi câu có 4 phương án A, B, C, D. Nếu không tô trả về "". Nếu tô từ 2 ô trở lên trả về "MULTI".',
-          '- Phần II: 4 câu (Câu 13 đến Câu 16), mỗi câu có 4 ý a, b, c, d với 2 cột Đúng ("Đ") và Sai ("S"). Nếu không tô trả về "". Nếu tô cả 2 cột trả về "MULTI".',
+          'Bạn là hệ thống đọc phiếu trả lời trắc nghiệm chính xác cao của Trường THCS Phú Định.',
+          'Hãy quan sát thật kỹ từng ô tròn trên ảnh, ĐẶC BIỆT CHÚ Ý các ô bị tô hơi nhạt bằng bút chì, bút bi xanh nhạt, tô chưa kín hết vòng tròn hoặc gạch chéo/đánh dấu mờ:',
+          '- So sánh độ tối/màu mực bên trong các ô tròn trên cùng một hàng: ô nào có nét chì hoặc mực rõ rệt hơn các ô trắng trống còn lại thì VẪN PHẢI nhận diện là đáp án học sinh chọn (KHÔNG bỏ sót thành rỗng "").',
+          '- Chỉ trả về "" khi TẤT CẢ các ô trên hàng đó hoàn toàn trắng sạch, không có dấu tô.',
+          '- Chỉ trả về "MULTI" khi học sinh tô rõ ràng từ 2 ô trở lên trên cùng 1 câu/ý (nếu chỉ có 1 vết tẩy mờ nhỏ bên cạnh 1 ô tô chính rõ hơn thì chọn ô tô chính).',
+          '- Phần I: 12 câu (Câu 1 đến Câu 12), mỗi câu có 4 phương án A, B, C, D.',
+          '- Phần II: 4 câu (Câu 13 đến Câu 16), mỗi câu có 4 ý a, b, c, d với 2 cột Đúng ("Đ") và Sai ("S").',
           'Chỉ trả về duy nhất JSON hợp lệ (không markdown, không giải thích) theo đúng cấu trúc:',
           '{"p1":{"1":"A","2":"B","3":"","4":"D","5":"A","6":"B","7":"C","8":"D","9":"A","10":"B","11":"C","12":"D"},"p2":{"13":{"a":"Đ","b":"S","c":"Đ","d":"S"},"14":{"a":"S","b":"Đ","c":"S","d":"Đ"},"15":{"a":"Đ","b":"Đ","c":"S","d":"S"},"16":{"a":"S","b":"S","c":"Đ","d":"Đ"}}}'
         ].join('\n');
@@ -3741,40 +3755,13 @@
       document.getElementById('btn-redetect-corners').addEventListener('click', function () {
         runOMROnCurrentImage(true);
       });
-
-      document.getElementById('input-essay-score').addEventListener('input', function (e) {
-        const v = parseFloat(e.target.value);
-        currentEssayScore = isNaN(v) ? 0 : Math.max(0, Math.min(3, v));
-        renderGradingPanels();
-      });
-
-      document.getElementById('btn-save-result').addEventListener('click', saveCurrentGradeResult);
-      document.getElementById('btn-clear-sheet').addEventListener('click', clearCurrentGradeSheet);
-
-      document.getElementById('cfg-select-made').addEventListener('change', renderConfigAnswerKeys);
-
-      function saveCurrentExamName(showFeedback) {
-        const code = document.getElementById('cfg-select-made').value;
-        if (!code || !answerKeys[code]) return;
-        const inp = document.getElementById('cfg-exam-name');
-        const newName = inp ? inp.value.trim() : '';
-        answerKeys[code].name = newName;
-        safeSetStorage(STORAGE_KEYS.ANSWER_KEYS, answerKeys);
-        renderConfigAnswerKeys();
-        populateGradeAndClassSelectors();
-        renderResultsTab();
-        if (showFeedback) {
-          showToast(newName ? ('Đã đặt tên đề ' + code + ': ' + newName) : ('Đã xóa tên riêng của mã đề ' + code), 'success');
-        }
-      }
-
-      document.getElementById('btn-save-exam-name').addEventListener('click', function () {
-        saveCurrentExamName(true);
-      });
-      document.getElementById('cfg-exam-name').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          saveCurrentExamName(true);
+      document.getElementById('omr-sensitivity-select').addEventListener('change', function (e) {
+        omrSensitivity = e.target.value;
+        safeSetStorage(STORAGE_KEYS.OMR_SENSITIVITY, omrSensitivity);
+        if (loadedImage) {
+          runOMROnCurrentImage(false);
+          const lbl = omrSensitivity === 'high' ? 'Nhạy cao (Tô nhạt)' : (omrSensitivity === 'strict' ? 'Chặt (Tô đậm)' : 'Chuẩn');
+          showToast('Đã chấm lại với độ nhạy OMR: ' + lbl, 'success');
         }
       });
 
@@ -4075,6 +4062,8 @@
        ===================================================================== */
     function initApp() {
       loadLocalState();
+      const sensSel = document.getElementById('omr-sensitivity-select');
+      if (sensSel) sensSel.value = omrSensitivity;
       renderLoginAccounts();
       updateSyncStatusLabels();
       bindEvents();
