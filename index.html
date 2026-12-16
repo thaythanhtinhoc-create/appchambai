@@ -277,7 +277,6 @@
                 <span>📷</span>
                 <span>Chụp ảnh phiếu</span>
               </button>
-              <input id="input-native-camera" type="file" accept="image/*" capture="environment" class="hidden" />
               <label class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 text-xs sm:text-sm cursor-pointer shadow-sm transition">
                 <span>🖼️</span>
                 <span>Chọn ảnh</span>
@@ -289,13 +288,19 @@
               </button>
             </div>
 
-            <!-- Live Camera Panel (Desktop / Non-zoomed Full View) -->
+            <!-- Live Camera Panel -->
             <div id="camera-panel" class="hidden relative rounded-2xl overflow-hidden bg-black border border-slate-700">
-              <video id="camera-video" autoplay playsinline muted class="w-full max-h-[68vh] object-contain bg-black"></video>
-              <div id="camera-zoom-bar" class="hidden absolute top-3 inset-x-4 flex items-center justify-center gap-2 bg-black/55 backdrop-blur-xs rounded-full px-3 py-1.5 text-white text-xs">
-                <span class="font-bold">Zoom</span>
-                <input id="camera-zoom-slider" type="range" min="1" max="3" step="0.1" value="1" class="w-36 accent-emerald-400" />
-                <span id="camera-zoom-val" class="font-mono font-bold w-9 text-right">1.0x</span>
+              <video id="camera-video" autoplay playsinline muted class="w-full max-h-[60vh] object-cover"></video>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-5">
+                <div class="w-full max-w-md aspect-[1.25/1] border-2 border-dashed border-emerald-400/90 rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)] flex flex-col justify-between p-2">
+                  <div class="text-center text-[11px] font-bold text-emerald-300 bg-black/50 rounded px-2 py-0.5 self-center">
+                    Canh 8 ô vuông đen Phần I &amp; II vào trong khung
+                  </div>
+                  <div class="w-full border-t border-dashed border-emerald-300/60"></div>
+                  <div class="text-center text-[11px] font-semibold text-white/90 bg-black/50 rounded px-2 py-0.5 self-center">
+                    Giữ điện thoại song song mặt giấy
+                  </div>
+                </div>
               </div>
               <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-3 px-4">
                 <button type="button" id="btn-capture-photo" class="rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-6 py-3 text-sm shadow-lg">
@@ -311,8 +316,8 @@
             <div id="sheet-canvas-wrap">
               <div id="canvas-empty-hint" class="text-center p-8 text-slate-400">
                 <p class="text-3xl mb-2">📄</p>
-                <p class="text-sm font-semibold text-slate-300">Bấm "Chụp ảnh phiếu" để mở Camera gốc của điện thoại</p>
-                <p class="text-xs text-slate-400 mt-1">Hỗ trợ đầy đủ góc rộng, lấy nét chạm tay, chụp nguyên trang A4 dọc hoặc ngang</p>
+                <p class="text-sm font-semibold text-slate-300">Chụp ảnh hoặc chọn ảnh phiếu bài làm</p>
+                <p class="text-xs text-slate-400 mt-1">Hỗ trợ cả ảnh chụp nguyên trang A4 dọc và ảnh chụp ngang</p>
               </div>
               <canvas id="sheet-canvas" class="hidden"></canvas>
 
@@ -328,12 +333,7 @@
               <p class="text-[11px] text-slate-500 font-medium">
                 💡 Kéo chấm xanh <span class="font-bold text-blue-600">1–4</span> (Phần I) và <span class="font-bold text-emerald-600">5–8</span> (Phần II) nếu cần tinh chỉnh góc.
               </p>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <select id="omr-sensitivity-select" class="rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1.5 text-xs font-bold focus:outline-none" title="Điều chỉnh độ nhạy nhận diện ô tô nhạt (OMR)">
-                  <option value="high" selected>👁️ Nhạy cao (Tô nhạt)</option>
-                  <option value="normal">🎯 Chuẩn</option>
-                  <option value="strict">🔒 Chặt (Tô đậm)</option>
-                </select>
+              <div class="flex flex-wrap gap-1.5">
                 <button type="button" id="btn-rescan-ai" class="rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 text-xs font-bold transition">
                   ✨ Quét lại AI
                 </button>
@@ -425,15 +425,6 @@
                 <select id="cfg-select-made" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold focus:border-blue-600 focus:outline-none"></select>
                 <button type="button" id="btn-add-made" class="rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-2 text-xs font-bold">+ Mã đề</button>
                 <button type="button" id="btn-del-made" class="rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 text-xs font-bold">Xóa</button>
-              </div>
-            </div>
-
-            <!-- Exam Name Editor -->
-            <div class="bg-blue-50/70 rounded-xl p-3 border border-blue-200/80 space-y-1.5">
-              <label for="cfg-exam-name" class="block text-xs font-bold text-blue-900">🏷️ Đặt tên đề cho mã đề đang chọn</label>
-              <div class="flex gap-2">
-                <input id="cfg-exam-name" type="text" maxlength="80" placeholder="VD: Kiểm tra Giữa HK1 - Tin học 6..." class="flex-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
-                <button type="button" id="btn-save-exam-name" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 text-xs font-bold shrink-0 transition">Lưu tên</button>
               </div>
             </div>
 
@@ -767,30 +758,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: ADD NEW EXAM ==================== -->
-  <div id="modal-add-exam" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">➕ Thêm đề kiểm tra mới</h3>
-        <button type="button" id="btn-close-add-exam" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label for="new-exam-code" class="block text-xs font-semibold text-slate-600 mb-1">Mã đề *</label>
-          <input id="new-exam-code" type="text" maxlength="20" placeholder="VD: 103, 201, A1..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:border-blue-600 focus:outline-none" />
-        </div>
-        <div>
-          <label for="new-exam-name" class="block text-xs font-semibold text-slate-600 mb-1">Tên đề (tùy chọn)</label>
-          <input id="new-exam-name" type="text" maxlength="80" placeholder="VD: Giữa HK1 - Tin học 6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:border-blue-600 focus:outline-none" />
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="btn-cancel-add-exam" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 text-xs">Hủy</button>
-        <button type="button" id="btn-submit-add-exam" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 text-xs">Tạo đề mới</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[90%] sm:w-auto px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold text-white text-center toast-animate"></div>
 
@@ -811,8 +778,7 @@
       AI_CONFIG: 'pd_omr_ai_cfg_v2',
       SHEETS_CONFIG: 'pd_omr_sheets_cfg_v2',
       SESSION: 'pd_omr_session_v2',
-      SYNC_META: 'pd_omr_sync_meta_v2',
-      OMR_SENSITIVITY: 'pd_omr_sensitivity_v2'
+      SYNC_META: 'pd_omr_sync_meta_v2'
     };
 
     const ALL_GRADES = ['6', '7', '8', '9'];
@@ -839,7 +805,6 @@
 
     const DEFAULT_ANSWER_KEYS = {
       '101': {
-        name: '',
         p1: { '1':'A','2':'B','3':'C','4':'D','5':'A','6':'B','7':'C','8':'D','9':'A','10':'B','11':'C','12':'D' },
         p2: {
           '13': { a:'Đ', b:'S', c:'Đ', d:'S' },
@@ -849,7 +814,6 @@
         }
       },
       '102': {
-        name: '',
         p1: { '1':'B','2':'C','3':'D','4':'A','5':'B','6':'C','7':'D','8':'A','9':'B','10':'C','11':'D','12':'A' },
         p2: {
           '13': { a:'S', b:'Đ', c:'Đ', d:'S' },
@@ -948,20 +912,13 @@
     let currentEssayScore = 0;
     let currentScanSource = 'none';
     let cameraStream = null;
-    let cameraVideoTrack = null;
     let confirmCallback = null;
     let toastTimer = null;
     let isSyncingNow = false;
-    let omrSensitivity = 'high';
-    /* =====================================================================
-       4. SAFE STORAGE, DEVICE & ENCODING HELPERS
-       ===================================================================== */
-    function isMobileOrTablet() {
-      const ua = navigator.userAgent || '';
-      return /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    }
 
+    /* =====================================================================
+       4. SAFE STORAGE & ENCODING HELPERS
+       ===================================================================== */
     function safeGetStorage(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -982,25 +939,6 @@
 
     function cloneObj(obj) {
       return JSON.parse(JSON.stringify(obj));
-    }
-
-    function escapeHtml(str) {
-      return String(str === undefined || str === null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getExamName(code) {
-      const obj = answerKeys && answerKeys[code];
-      return (obj && typeof obj.name === 'string') ? obj.name.trim() : '';
-    }
-
-    function formatExamLabel(code) {
-      const name = getExamName(code);
-      return name ? ('Đề ' + code + ' - ' + name) : ('Mã đề ' + code);
     }
 
     function obfuscateKey(key) {
@@ -1114,40 +1052,6 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
 
-    /* Safely downscale huge native phone photos (12MP-50MP) so Android APK runs fast & never crashes */
-    function loadImageFileNormalized(file, onReady) {
-      if (!file) return;
-      const objUrl = URL.createObjectURL(file);
-      const rawImg = new Image();
-      rawImg.onload = function () {
-        const iw = rawImg.naturalWidth || rawImg.width;
-        const ih = rawImg.naturalHeight || rawImg.height;
-        const maxSide = 1800;
-        if (Math.max(iw, ih) <= maxSide) {
-          URL.revokeObjectURL(objUrl);
-          onReady(rawImg);
-          return;
-        }
-        const scale = maxSide / Math.max(iw, ih);
-        const c = document.createElement('canvas');
-        c.width = Math.round(iw * scale);
-        c.height = Math.round(ih * scale);
-        const ctx = c.getContext('2d');
-        ctx.drawImage(rawImg, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(objUrl);
-
-        const normImg = new Image();
-        normImg.onload = function () { onReady(normImg); };
-        normImg.onerror = function () { onReady(rawImg); };
-        normImg.src = c.toDataURL('image/jpeg', 0.92);
-      };
-      rawImg.onerror = function () {
-        URL.revokeObjectURL(objUrl);
-        showToast('Không thể đọc tệp ảnh này, vui lòng thử lại.', 'error');
-      };
-      rawImg.src = objUrl;
-    }
-
     /* =====================================================================
        5. STATE LOADING & PERMISSIONS
        ===================================================================== */
@@ -1188,9 +1092,71 @@
       if (savedMeta && typeof savedMeta === 'object') {
         syncMeta = savedMeta;
       }
-      const savedSens = safeGetStorage(STORAGE_KEYS.OMR_SENSITIVITY, 'high');
-      if (savedSens === 'high' || savedSens === 'normal' || savedSens === 'strict') {
-        omrSensitivity = savedSens;
+    }
+
+    function getEffectivePassword(acc) {
+      if (localPasswords[acc.id]) return localPasswords[acc.id];
+      return acc.password;
+    }
+
+    function getAllKnownClasses() {
+      const set = {};
+      ALL_CLASSES.forEach(function (c) { set[c] = true; });
+      students.forEach(function (s) { if (s.lop) set[s.lop] = true; });
+      return Object.keys(set).sort(function (a, b) {
+        return a.localeCompare(b, 'vi', { numeric: true });
+      });
+    }
+
+    function getAllowedClassesForUser(user) {
+      const allCls = getAllKnownClasses();
+      if (!user || user.role === 'admin') return allCls;
+      if (Array.isArray(user.classes) && user.classes.indexOf('ALL') !== -1) {
+        return allCls;
+      }
+      const normalized = Array.isArray(user.classes)
+        ? user.classes.map(normalizeClassName).filter(Boolean)
+        : [];
+      return normalized;
+    }
+
+    function getAllowedGradesForUser(user) {
+      const allowedCls = getAllowedClassesForUser(user);
+      const set = {};
+      for (let i = 0; i < allowedCls.length; i++) {
+        const g = extractGradeFromClass(allowedCls[i]);
+        if (g) set[g] = true;
+      }
+      return ALL_GRADES.filter(function (g) { return !!set[g]; });
+    }
+
+    /* =====================================================================
+       6. SHARED DATA SYNC (METHOD A: du_lieu_chung.json — ANDROID SAFE)
+       ===================================================================== */
+    function updateSyncStatusLabels() {
+      const loginMeta = document.getElementById('login-sync-meta');
+      if (loginMeta) {
+        if (students.length > 0) {
+          loginMeta.textContent = 'Đang có ' + students.length + ' HS' + (syncMeta.lastSyncedAt ? ' • Đồng bộ: ' + syncMeta.lastSyncedAt : '');
+        } else {
+          loginMeta.textContent = syncMeta.lastSyncedAt
+            ? 'Đã kiểm tra máy chủ lúc ' + syncMeta.lastSyncedAt + ' (0 HS)'
+            : 'Chưa có danh sách học sinh trên máy';
+        }
+      }
+      const inlineCount = document.getElementById('inline-student-count');
+      if (inlineCount) {
+        inlineCount.textContent = students.length + ' HS';
+      }
+      const syncCountLbl = document.getElementById('sync-student-count-lbl');
+      if (syncCountLbl) {
+        syncCountLbl.textContent = students.length + ' HS';
+      }
+      const adminSyncInfo = document.getElementById('admin-sync-status-info');
+      if (adminSyncInfo) {
+        adminSyncInfo.textContent = syncMeta.lastSyncedAt
+          ? 'Lần đồng bộ máy chủ gần nhất: ' + syncMeta.lastSyncedAt + ' (' + (syncMeta.studentCount || 0) + ' HS trên máy chủ).'
+          : 'Mẹo: Sau khi nạp Excel danh sách học sinh, Admin bấm "Tải tệp du_lieu_chung.json" và tải lên GitHub.';
       }
     }
 
@@ -1199,6 +1165,7 @@
       const changed = [];
       let receivedStudentList = null;
 
+      // Support both new (students) and legacy (studentRoster / roster / danhSachHocSinh) keys
       if (Array.isArray(payload.students)) {
         receivedStudentList = payload.students;
       } else if (Array.isArray(payload.studentRoster)) {
@@ -1309,6 +1276,7 @@
 
       isSyncingNow = true;
       try {
+        // Trigger Android PWA Service Worker update check when user taps Sync manually
         if (isManual && 'serviceWorker' in navigator) {
           navigator.serviceWorker.getRegistration().then(function (reg) {
             if (reg) reg.update().catch(function () {});
@@ -1332,7 +1300,9 @@
               res = attempt;
               break;
             }
-          } catch (netErr) {}
+          } catch (netErr) {
+            // Try next candidate path
+          }
         }
 
         if (!res) {
@@ -1352,7 +1322,7 @@
           data = JSON.parse(text);
         } catch (parseErr) {
           if (isManual) {
-            showToast('Tệp du_lieu_chung.json trên máy chủ không đúng định dạng JSON.', 'error');
+            showToast('Tệp du_lieu_chung.json trên máy chủ không đúng định dạng JSON (có thể bị trả về trang HTML).', 'error');
           }
           return;
         }
@@ -1786,40 +1756,26 @@
       ctx.drawImage(img, 0, 0, imgW, imgH);
       const pixels = ctx.getImageData(0, 0, imgW, imgH).data;
 
-      /* Adaptive bubble ink & shading analyzer: handles faint pencil, light blue/purple pen, and partial shading */
       function sampleBubbleDarkness(cx, cy, radius) {
         const r = Math.max(3, Math.round(radius));
-        const outerR = Math.round(r * 2.35);
-        const step = Math.max(2, Math.round(r * 0.65));
-        const paperSamples = [];
-
-        for (let oy = -outerR; oy <= outerR; oy += step) {
-          for (let ox = -outerR; ox <= outerR; ox += step) {
+        let sumDark = 0;
+        let cnt = 0;
+        const outerR = Math.round(r * 2.2);
+        const paperVals = [];
+        for (let oy = -outerR; oy <= outerR; oy += Math.max(2, Math.round(r * 0.7))) {
+          for (let ox = -outerR; ox <= outerR; ox += Math.max(2, Math.round(r * 0.7))) {
             const dist = Math.hypot(ox, oy);
-            if (dist < r * 1.55 || dist > outerR) continue;
+            if (dist < r * 1.45 || dist > outerR) continue;
             const px = Math.round(cx + ox);
             const py = Math.round(cy + oy);
             if (px < 0 || px >= imgW || py < 0 || py >= imgH) continue;
             const idx = (py * imgW + px) * 4;
-            const pr = pixels[idx], pg = pixels[idx + 1], pb = pixels[idx + 2];
-            const pl = (pr * 77 + pg * 150 + pb * 29) >> 8;
-            paperSamples.push({ l: pl, r: pr, g: pg, b: pb });
+            const g = (pixels[idx] * 77 + pixels[idx + 1] * 150 + pixels[idx + 2] * 29) >> 8;
+            paperVals.push(g);
           }
         }
-
-        let paperBright = 215;
-        let paperBMinusR = 0;
-        let paperChroma = 8;
-        if (paperSamples.length > 0) {
-          paperSamples.sort(function (a, b) { return a.l - b.l; });
-          const refSample = paperSamples[Math.min(paperSamples.length - 1, Math.floor(paperSamples.length * 0.82))];
-          paperBright = refSample.l;
-          paperBMinusR = refSample.b - refSample.r;
-          paperChroma = Math.max(refSample.r, refSample.g, refSample.b) - Math.min(refSample.r, refSample.g, refSample.b);
-        }
-
-        const pixScores = [];
-        let sumDark = 0;
+        paperVals.sort(function (a, b) { return a - b; });
+        const paperBright = paperVals.length ? paperVals[Math.floor(paperVals.length * 0.75)] : 210;
 
         for (let dy = -r; dy <= r; dy++) {
           for (let dx = -r; dx <= r; dx++) {
@@ -1830,46 +1786,20 @@
             const idx = (py * imgW + px) * 4;
             const red = pixels[idx], grn = pixels[idx + 1], blu = pixels[idx + 2];
             const lum = (red * 77 + grn * 150 + blu * 29) >> 8;
-            const lumDiff = Math.max(0, paperBright - lum);
-            const blueInk = Math.max(0, (blu - red) - paperBMinusR - 4) * 0.78;
-            const pixChroma = Math.max(red, grn, blu) - Math.min(red, grn, blu);
-            const colorInk = Math.max(0, pixChroma - paperChroma - 6) * 0.35;
-            const dark = lumDiff + blueInk + colorInk;
-            pixScores.push(dark);
+            const blueBoost = blu > red + 18 ? (blu - red) * 0.45 : 0;
+            const dark = Math.max(0, (paperBright - lum) + blueBoost);
             sumDark += dark;
+            cnt++;
           }
         }
-
-        const n = pixScores.length;
-        if (n === 0) return 0;
-
-        /* Combine overall darkness with trimmed upper-band darkness (10%–52%) to detect faint/partial shading while ignoring speckles */
-        pixScores.sort(function (a, b) { return b - a; });
-        const startIdx = Math.floor(n * 0.10);
-        const endIdx = Math.max(startIdx + 1, Math.floor(n * 0.52));
-        let bandSum = 0;
-        for (let i = startIdx; i < endIdx; i++) {
-          bandSum += pixScores[i];
-        }
-        const meanDark = sumDark / n;
-        const bandDark = bandSum / (endIdx - startIdx);
-        return meanDark * 0.52 + bandDark * 0.48;
+        return cnt > 0 ? sumDark / cnt : 0;
       }
 
-      const sensPresets = {
-        high:   { minAbs: 10.5, minDiff: 7.5,  relRatio: 1.42, multiRatio: 0.74, p2Abs: 11.0, p2Diff: 7.8 },
-        normal: { minAbs: 15.0, minDiff: 11.0, relRatio: 1.55, multiRatio: 0.72, p2Abs: 16.0, p2Diff: 11.5 },
-        strict: { minAbs: 22.0, minDiff: 17.0, relRatio: 1.72, multiRatio: 0.68, p2Abs: 24.0, p2Diff: 18.0 }
-      };
-      const cfg = sensPresets[omrSensitivity] || sensPresets.high;
-
       const w1 = Math.hypot(corners[1].x - corners[0].x, corners[1].y - corners[0].y);
-      const r1 = Math.max(3, w1 * 0.0094);
+      const r1 = Math.max(3, w1 * 0.0085);
       const p1Ans = {};
       const p1Multi = {};
       const letters = ['A', 'B', 'C', 'D'];
-      const p1RawRows = [];
-      const allP1Vals = [];
 
       for (let b = 0; b < 3; b++) {
         for (let row = 0; row < 4; row++) {
@@ -1877,46 +1807,32 @@
           const scores = [];
           for (let c = 0; c < 4; c++) {
             const pt = bilinearPoint(corners[0], corners[1], corners[2], corners[3], P1_BLOCKS_U[b][c], P1_ROWS_V[row]);
-            const v = sampleBubbleDarkness(pt.x, pt.y, r1);
-            scores.push({ opt: letters[c], val: v });
-            allP1Vals.push(v);
+            scores.push({ opt: letters[c], val: sampleBubbleDarkness(pt.x, pt.y, r1) });
           }
-          p1RawRows.push({ qNum: qNum, scores: scores });
-        }
-      }
-
-      allP1Vals.sort(function (a, b) { return a - b; });
-      const p1GlobalBlank = allP1Vals.length ? allP1Vals[Math.floor(allP1Vals.length * 0.30)] : 4;
-
-      for (let i = 0; i < p1RawRows.length; i++) {
-        const qNum = p1RawRows[i].qNum;
-        const scores = p1RawRows[i].scores.slice().sort(function (a, b2) { return b2.val - a.val; });
-        const rowBlank = (scores[2].val + scores[3].val) * 0.5;
-        const baseBlank = Math.min(rowBlank, p1GlobalBlank + 8);
-        const threshold = Math.max(cfg.minAbs, baseBlank + cfg.minDiff, baseBlank * cfg.relRatio);
-        const marked = scores.filter(function (s) {
-          return s.val >= threshold && s.val >= scores[0].val * cfg.multiRatio;
-        });
-
-        if (marked.length === 1) {
-          p1Ans[qNum] = marked[0].opt;
-          p1Multi[qNum] = false;
-        } else if (marked.length > 1) {
-          p1Ans[qNum] = '';
-          p1Multi[qNum] = true;
-        } else {
-          p1Ans[qNum] = '';
-          p1Multi[qNum] = false;
+          scores.sort(function (a, b2) { return b2.val - a.val; });
+          const baseVal = scores[3].val;
+          const threshold = Math.max(24, baseVal + 20);
+          const marked = scores.filter(function (s) {
+            return s.val >= threshold && s.val >= scores[0].val * 0.68;
+          });
+          if (marked.length === 1) {
+            p1Ans[qNum] = marked[0].opt;
+            p1Multi[qNum] = false;
+          } else if (marked.length > 1) {
+            p1Ans[qNum] = '';
+            p1Multi[qNum] = true;
+          } else {
+            p1Ans[qNum] = '';
+            p1Multi[qNum] = false;
+          }
         }
       }
 
       const w2 = Math.hypot(corners[5].x - corners[4].x, corners[5].y - corners[4].y);
-      const r2 = Math.max(3, w2 * 0.0098);
+      const r2 = Math.max(3, w2 * 0.009);
       const p2Ans = {};
       const p2Multi = {};
       const subKeys = ['a', 'b', 'c', 'd'];
-      const p2RawRows = [];
-      const allP2Vals = [];
 
       for (let b = 0; b < 4; b++) {
         const qNum = String(13 + b);
@@ -1928,37 +1844,24 @@
           const ptS = bilinearPoint(corners[4], corners[5], corners[6], corners[7], P2_BLOCKS_U[b][1], P2_ROWS_V[row]);
           const valD = sampleBubbleDarkness(ptD.x, ptD.y, r2);
           const valS = sampleBubbleDarkness(ptS.x, ptS.y, r2);
-          p2RawRows.push({ qNum: qNum, sk: sk, valD: valD, valS: valS });
-          allP2Vals.push(valD, valS);
-        }
-      }
 
-      /* At least 50% of Part II bubbles are blank, so the 25th percentile accurately tracks paper baseline */
-      allP2Vals.sort(function (a, b) { return a - b; });
-      const p2GlobalBlank = allP2Vals.length ? allP2Vals[Math.floor(allP2Vals.length * 0.25)] : 4;
+          const absThresh = 26;
+          const isD = valD >= absThresh && (valD >= valS * 0.72 || valD - valS > 12);
+          const isS = valS >= absThresh && (valS >= valD * 0.72 || valS - valD > 12);
 
-      for (let i = 0; i < p2RawRows.length; i++) {
-        const item = p2RawRows[i];
-        const minVal = Math.min(item.valD, item.valS);
-        const maxVal = Math.max(item.valD, item.valS);
-        const baseBlank = minVal <= p2GlobalBlank + 8 ? Math.max(p2GlobalBlank, minVal) : p2GlobalBlank;
-        const thresh = Math.max(cfg.p2Abs, baseBlank + cfg.p2Diff, baseBlank * cfg.relRatio);
-
-        const isD = item.valD >= thresh && item.valD >= maxVal * cfg.multiRatio;
-        const isS = item.valS >= thresh && item.valS >= maxVal * cfg.multiRatio;
-
-        if (isD && isS) {
-          p2Ans[item.qNum][item.sk] = '';
-          p2Multi[item.qNum][item.sk] = true;
-        } else if (isD) {
-          p2Ans[item.qNum][item.sk] = 'Đ';
-          p2Multi[item.qNum][item.sk] = false;
-        } else if (isS) {
-          p2Ans[item.qNum][item.sk] = 'S';
-          p2Multi[item.qNum][item.sk] = false;
-        } else {
-          p2Ans[item.qNum][item.sk] = '';
-          p2Multi[item.qNum][item.sk] = false;
+          if (isD && isS) {
+            p2Ans[qNum][sk] = '';
+            p2Multi[qNum][sk] = true;
+          } else if (isD) {
+            p2Ans[qNum][sk] = 'Đ';
+            p2Multi[qNum][sk] = false;
+          } else if (isS) {
+            p2Ans[qNum][sk] = 'S';
+            p2Multi[qNum][sk] = false;
+          } else {
+            p2Ans[qNum][sk] = '';
+            p2Multi[qNum][sk] = false;
+          }
         }
       }
 
@@ -2106,15 +2009,12 @@
       loadingText.textContent = 'Đang gửi ảnh tới Gemini AI Vision...';
 
       try {
-        const b64 = imageToCompressedBase64(img, 1500);
+        const b64 = imageToCompressedBase64(img, 1100);
         const prompt = [
-          'Bạn là hệ thống đọc phiếu trả lời trắc nghiệm chính xác cao của Trường THCS Phú Định.',
-          'Hãy quan sát thật kỹ từng ô tròn trên ảnh, ĐẶC BIỆT CHÚ Ý các ô bị tô hơi nhạt bằng bút chì, bút bi xanh nhạt, tô chưa kín hết vòng tròn hoặc gạch chéo/đánh dấu mờ:',
-          '- So sánh độ tối/màu mực bên trong các ô tròn trên cùng một hàng: ô nào có nét chì hoặc mực rõ rệt hơn các ô trắng trống còn lại thì VẪN PHẢI nhận diện là đáp án học sinh chọn (KHÔNG bỏ sót thành rỗng "").',
-          '- Chỉ trả về "" khi TẤT CẢ các ô trên hàng đó hoàn toàn trắng sạch, không có dấu tô.',
-          '- Chỉ trả về "MULTI" khi học sinh tô rõ ràng từ 2 ô trở lên trên cùng 1 câu/ý (nếu chỉ có 1 vết tẩy mờ nhỏ bên cạnh 1 ô tô chính rõ hơn thì chọn ô tô chính).',
-          '- Phần I: 12 câu (Câu 1 đến Câu 12), mỗi câu có 4 phương án A, B, C, D.',
-          '- Phần II: 4 câu (Câu 13 đến Câu 16), mỗi câu có 4 ý a, b, c, d với 2 cột Đúng ("Đ") và Sai ("S").',
+          'Bạn là hệ thống đọc phiếu trả lời trắc nghiệm của Trường THCS Phú Định.',
+          'Hãy nhìn thật kỹ các ô tròn được tô đen hoặc tô bút bi xanh trên ảnh:',
+          '- Phần I: 12 câu (Câu 1 đến Câu 12), mỗi câu có 4 phương án A, B, C, D. Nếu không tô trả về "". Nếu tô từ 2 ô trở lên trả về "MULTI".',
+          '- Phần II: 4 câu (Câu 13 đến Câu 16), mỗi câu có 4 ý a, b, c, d với 2 cột Đúng ("Đ") và Sai ("S"). Nếu không tô trả về "". Nếu tô cả 2 cột trả về "MULTI".',
           'Chỉ trả về duy nhất JSON hợp lệ (không markdown, không giải thích) theo đúng cấu trúc:',
           '{"p1":{"1":"A","2":"B","3":"","4":"D","5":"A","6":"B","7":"C","8":"D","9":"A","10":"B","11":"C","12":"D"},"p2":{"13":{"a":"Đ","b":"S","c":"Đ","d":"S"},"14":{"a":"S","b":"Đ","c":"S","d":"Đ"},"15":{"a":"Đ","b":"Đ","c":"S","d":"S"},"16":{"a":"S","b":"S","c":"Đ","d":"Đ"}}}'
         ].join('\n');
@@ -2725,18 +2625,11 @@
         return false;
       }
       try {
-        const outgoing = recordsList.map(function (r) {
-          const exName = r.examName || getExamName(r.made);
-          return Object.assign({}, r, {
-            made: exName ? (r.made + ' - ' + exName) : r.made,
-            examName: exName || ''
-          });
-        });
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ records: outgoing })
+          body: JSON.stringify({ records: recordsList })
         });
         const ids = {};
         recordsList.forEach(function (r) { ids[r.id] = true; });
@@ -2773,7 +2666,6 @@
         sbd: sbd,
         name: name,
         made: made,
-        examName: getExamName(made),
         p1Score: Number(sc.p1Score.toFixed(2)),
         p2Score: Number(sc.p2Score.toFixed(2)),
         p3Score: Number(sc.p3Score.toFixed(2)),
@@ -2914,7 +2806,7 @@
         if (fKhoi !== 'ALL' && extractGradeFromClass(r.lop) !== fKhoi) return false;
         if (fLop !== 'ALL' && r.lop !== fLop) return false;
         if (fSearch) {
-          const hay = (r.name + ' ' + r.sbd + ' ' + r.lop + ' ' + r.made + ' ' + (r.examName || getExamName(r.made))).toLowerCase();
+          const hay = (r.name + ' ' + r.sbd + ' ' + r.lop + ' ' + r.made).toLowerCase();
           if (hay.indexOf(fSearch) === -1) return false;
         }
         return true;
@@ -2931,10 +2823,9 @@
         exportResultsCsv();
         return;
       }
-      const rows = [['STT', 'Thời gian', 'Khối', 'Lớp', 'SBD', 'Họ và tên', 'Mã đề', 'Tên đề', 'Phần I', 'Phần II', 'Tự luận', 'Tổng điểm', 'Người chấm']];
+      const rows = [['STT', 'Thời gian', 'Khối', 'Lớp', 'SBD', 'Họ và tên', 'Mã đề', 'Phần I', 'Phần II', 'Tự luận', 'Tổng điểm', 'Người chấm']];
       list.forEach(function (r, idx) {
-        const exName = r.examName || getExamName(r.made) || '';
-        rows.push([idx + 1, r.time, r.khoi, r.lop, r.sbd, r.name, r.made, exName, r.p1Score, r.p2Score, r.p3Score, r.totalScore, r.grader]);
+        rows.push([idx + 1, r.time, r.khoi, r.lop, r.sbd, r.name, r.made, r.p1Score, r.p2Score, r.p3Score, r.totalScore, r.grader]);
       });
       const ws = XLSX.utils.aoa_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -2948,10 +2839,9 @@
         showToast('Không có dữ liệu bảng điểm để xuất.', 'warn');
         return;
       }
-      const lines = ['STT,ThoiGian,Khoi,Lop,SBD,HoTen,MaDe,TenDe,PhanI,PhanII,TuLuan,TongDiem,NguoiCham'];
+      const lines = ['STT,ThoiGian,Khoi,Lop,SBD,HoTen,MaDe,PhanI,PhanII,TuLuan,TongDiem,NguoiCham'];
       list.forEach(function (r, idx) {
-        const exName = r.examName || getExamName(r.made) || '';
-        const vals = [idx + 1, r.time, r.khoi, r.lop, r.sbd, r.name, r.made, exName, r.p1Score, r.p2Score, r.p3Score, r.totalScore, r.grader];
+        const vals = [idx + 1, r.time, r.khoi, r.lop, r.sbd, r.name, r.made, r.p1Score, r.p2Score, r.p3Score, r.totalScore, r.grader];
         lines.push(vals.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
       });
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -2996,12 +2886,10 @@
       const selMade = document.getElementById('grade-select-made');
       const prevMade = selMade.value;
       selMade.innerHTML = '';
-      Object.keys(answerKeys).sort(function (a, b) {
-        return a.localeCompare(b, 'vi', { numeric: true });
-      }).forEach(function (code) {
+      Object.keys(answerKeys).sort().forEach(function (code) {
         const o = document.createElement('option');
         o.value = code;
-        o.textContent = formatExamLabel(code);
+        o.textContent = 'Mã đề ' + code;
         selMade.appendChild(o);
       });
       if (prevMade && answerKeys[prevMade]) selMade.value = prevMade;
@@ -3080,22 +2968,17 @@
     function renderConfigAnswerKeys() {
       const sel = document.getElementById('cfg-select-made');
       const prev = sel.value;
-      const codes = Object.keys(answerKeys).sort(function (a, b) {
-        return a.localeCompare(b, 'vi', { numeric: true });
-      });
+      const codes = Object.keys(answerKeys).sort();
       sel.innerHTML = '';
       codes.forEach(function (c) {
         const o = document.createElement('option');
         o.value = c;
-        o.textContent = formatExamLabel(c);
+        o.textContent = 'Mã đề ' + c;
         sel.appendChild(o);
       });
       const activeCode = (prev && answerKeys[prev]) ? prev : codes[0];
       sel.value = activeCode;
       const keyObj = answerKeys[activeCode];
-
-      const nameInp = document.getElementById('cfg-exam-name');
-      if (nameInp) nameInp.value = getExamName(activeCode);
 
       const p1Grid = document.getElementById('cfg-p1-grid');
       p1Grid.innerHTML = '';
@@ -3289,21 +3172,18 @@
       list.forEach(function (r, idx) {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
-        const exName = r.examName || getExamName(r.made);
-        const madeCell = '<div class="font-mono text-xs font-bold text-slate-800">' + escapeHtml(r.made) + '</div>' +
-          (exName ? '<div class="text-[11px] text-slate-500 font-medium leading-tight mt-0.5">' + escapeHtml(exName) + '</div>' : '');
         tr.innerHTML =
           '<td class="py-2.5 px-3 text-slate-500 font-semibold">' + (idx + 1) + '</td>' +
-          '<td class="py-2.5 px-3 font-mono text-xs">' + escapeHtml(r.sbd || '-') + '</td>' +
-          '<td class="py-2.5 px-3 font-bold text-slate-800">' + escapeHtml(r.name) + '</td>' +
-          '<td class="py-2.5 px-3 font-semibold text-blue-700">' + escapeHtml(r.lop) + '</td>' +
-          '<td class="py-2.5 px-3">' + madeCell + '</td>' +
+          '<td class="py-2.5 px-3 font-mono text-xs">' + (r.sbd || '-') + '</td>' +
+          '<td class="py-2.5 px-3 font-bold text-slate-800">' + r.name + '</td>' +
+          '<td class="py-2.5 px-3 font-semibold text-blue-700">' + r.lop + '</td>' +
+          '<td class="py-2.5 px-3 font-mono text-xs">' + r.made + '</td>' +
           '<td class="py-2.5 px-3 text-right">' + Number(r.p1Score).toFixed(2) + '</td>' +
           '<td class="py-2.5 px-3 text-right">' + Number(r.p2Score).toFixed(2) + '</td>' +
           '<td class="py-2.5 px-3 text-right">' + Number(r.p3Score).toFixed(2) + '</td>' +
           '<td class="py-2.5 px-3 text-right font-extrabold ' + (r.totalScore >= 5 ? 'text-emerald-700' : 'text-red-600') + '">' + Number(r.totalScore).toFixed(2) + '</td>' +
           '<td class="py-2.5 px-3 text-center">' + (r.synced ? '<span class="text-emerald-600 font-bold">✓</span>' : '<span class="text-slate-300">—</span>') + '</td>' +
-          '<td class="py-2.5 px-3 text-center"><button type="button" data-del-res="' + escapeHtml(r.id) + '" class="text-red-500 hover:text-red-700 font-bold px-2 py-1">✕</button></td>';
+          '<td class="py-2.5 px-3 text-center"><button type="button" data-del-res="' + r.id + '" class="text-red-500 hover:text-red-700 font-bold px-2 py-1">✕</button></td>';
         tbody.appendChild(tr);
       });
 
@@ -3391,6 +3271,7 @@
         'self.addEventListener("fetch", function (e) {',
         '  var url = e.request.url;',
         '  if (e.request.method !== "GET") return;',
+        '  // Always fetch fresh du_lieu_chung.json directly from network (bypass HTTP & SW cache)',
         '  if (url.indexOf("du_lieu_chung.json") !== -1) {',
         '    e.respondWith(fetch(e.request, { cache: "no-store" }).then(function (res) {',
         '      if (res && res.ok) {',
@@ -3401,6 +3282,7 @@
         '    }).catch(function () { return caches.match("/du_lieu_chung.json"); }));',
         '    return;',
         '  }',
+        '  // Network-First for index.html and navigation so Android APK updates immediately',
         '  if (url.indexOf("index.html") !== -1 || e.request.mode === "navigate") {',
         '    e.respondWith(fetch(e.request, { cache: "no-store" }).then(function (res) {',
         '      if (res && res.ok) {',
@@ -3420,7 +3302,7 @@
     }
 
     /* =====================================================================
-       14. TAB SWITCHING, SESSION, CAMERA & EVENT BINDINGS
+       14. TAB SWITCHING, SESSION & EVENT BINDINGS
        ===================================================================== */
     function switchTab(tabName) {
       ['grade', 'config', 'results'].forEach(function (t) {
@@ -3491,46 +3373,7 @@
         cameraStream.getTracks().forEach(function (t) { t.stop(); });
         cameraStream = null;
       }
-      cameraVideoTrack = null;
-      document.getElementById('camera-zoom-bar').classList.add('hidden');
       document.getElementById('camera-panel').classList.add('hidden');
-    }
-
-    async function openDesktopLiveCamera() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        document.getElementById('input-native-camera').click();
-        return;
-      }
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
-        const vid = document.getElementById('camera-video');
-        vid.srcObject = cameraStream;
-        document.getElementById('camera-panel').classList.remove('hidden');
-
-        const tracks = cameraStream.getVideoTracks();
-        cameraVideoTrack = tracks && tracks[0] ? tracks[0] : null;
-        if (cameraVideoTrack && typeof cameraVideoTrack.getCapabilities === 'function') {
-          const caps = cameraVideoTrack.getCapabilities();
-          if (caps && caps.zoom && caps.zoom.max > caps.zoom.min) {
-            const minZ = caps.zoom.min;
-            const maxZ = Math.min(caps.zoom.max, 4);
-            const slider = document.getElementById('camera-zoom-slider');
-            slider.min = String(minZ);
-            slider.max = String(maxZ);
-            slider.step = String(caps.zoom.step || 0.1);
-            slider.value = String(minZ);
-            document.getElementById('camera-zoom-val').textContent = Number(minZ).toFixed(1) + 'x';
-            document.getElementById('camera-zoom-bar').classList.remove('hidden');
-            cameraVideoTrack.applyConstraints({ advanced: [{ zoom: minZ }] }).catch(function () {});
-          }
-        }
-      } catch (err) {
-        showToast('Chuyển sang mở máy ảnh / chọn ảnh từ thiết bị.', 'warn');
-        document.getElementById('input-native-camera').click();
-      }
     }
 
     function bindCanvasPointerEvents() {
@@ -3697,20 +3540,22 @@
         }
       });
 
-      /* On mobile/tablet: open the phone's native Camera app directly (full wide-angle, autofocus, flash, no zoom crop) */
-      document.getElementById('btn-open-camera').addEventListener('click', function () {
-        if (isMobileOrTablet()) {
-          document.getElementById('input-native-camera').click();
+      document.getElementById('btn-open-camera').addEventListener('click', async function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          document.getElementById('input-upload-image').click();
           return;
         }
-        openDesktopLiveCamera();
-      });
-
-      document.getElementById('camera-zoom-slider').addEventListener('input', function (e) {
-        const val = parseFloat(e.target.value);
-        document.getElementById('camera-zoom-val').textContent = val.toFixed(1) + 'x';
-        if (cameraVideoTrack && typeof cameraVideoTrack.applyConstraints === 'function') {
-          cameraVideoTrack.applyConstraints({ advanced: [{ zoom: val }] }).catch(function () {});
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false
+          });
+          const vid = document.getElementById('camera-video');
+          vid.srcObject = cameraStream;
+          document.getElementById('camera-panel').classList.remove('hidden');
+        } catch (err) {
+          showToast('Không mở được Camera trực tiếp, chuyển sang chọn ảnh từ thiết bị.', 'warn');
+          document.getElementById('input-upload-image').click();
         }
       });
 
@@ -3729,17 +3574,18 @@
         img.src = c.toDataURL('image/jpeg', 0.92);
       });
 
-      function handleSelectedImageFile(e) {
+      document.getElementById('input-upload-image').addEventListener('change', function (e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        loadImageFileNormalized(file, function (img) {
-          processNewSheetImage(img);
-        });
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () { processNewSheetImage(img); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
         e.target.value = '';
-      }
-
-      document.getElementById('input-native-camera').addEventListener('change', handleSelectedImageFile);
-      document.getElementById('input-upload-image').addEventListener('change', handleSelectedImageFile);
+      });
 
       document.getElementById('btn-load-sample').addEventListener('click', loadSampleTestSheet);
       document.getElementById('btn-rescan-ai').addEventListener('click', function () {
@@ -3755,69 +3601,27 @@
       document.getElementById('btn-redetect-corners').addEventListener('click', function () {
         runOMROnCurrentImage(true);
       });
-      document.getElementById('omr-sensitivity-select').addEventListener('change', function (e) {
-        omrSensitivity = e.target.value;
-        safeSetStorage(STORAGE_KEYS.OMR_SENSITIVITY, omrSensitivity);
-        if (loadedImage) {
-          runOMROnCurrentImage(false);
-          const lbl = omrSensitivity === 'high' ? 'Nhạy cao (Tô nhạt)' : (omrSensitivity === 'strict' ? 'Chặt (Tô đậm)' : 'Chuẩn');
-          showToast('Đã chấm lại với độ nhạy OMR: ' + lbl, 'success');
-        }
+
+      document.getElementById('input-essay-score').addEventListener('input', function (e) {
+        const v = parseFloat(e.target.value);
+        currentEssayScore = isNaN(v) ? 0 : Math.max(0, Math.min(3, v));
+        renderGradingPanels();
       });
 
-      function openAddExamModal() {
+      document.getElementById('btn-save-result').addEventListener('click', saveCurrentGradeResult);
+      document.getElementById('btn-clear-sheet').addEventListener('click', clearCurrentGradeSheet);
+
+      document.getElementById('cfg-select-made').addEventListener('change', renderConfigAnswerKeys);
+      document.getElementById('btn-add-made').addEventListener('click', function () {
         const codes = Object.keys(answerKeys).map(Number).filter(function (n) { return !isNaN(n); });
         const nextCode = String((codes.length ? Math.max.apply(null, codes) : 100) + 1);
-        document.getElementById('new-exam-code').value = nextCode;
-        document.getElementById('new-exam-name').value = '';
-        document.getElementById('modal-add-exam').classList.remove('hidden');
-        setTimeout(function () {
-          const nameEl = document.getElementById('new-exam-name');
-          if (nameEl) nameEl.focus();
-        }, 40);
-      }
-
-      function closeAddExamModal() {
-        document.getElementById('modal-add-exam').classList.add('hidden');
-      }
-
-      function submitNewExam() {
-        const rawCode = document.getElementById('new-exam-code').value.trim();
-        const rawName = document.getElementById('new-exam-name').value.trim();
-        if (!rawCode) {
-          showToast('Vui lòng nhập Mã đề (VD: 103, 201, A1...).', 'warn');
-          document.getElementById('new-exam-code').focus();
-          return;
-        }
-        if (answerKeys[rawCode]) {
-          showToast('Mã đề "' + rawCode + '" đã tồn tại. Vui lòng chọn mã khác.', 'warn');
-          document.getElementById('new-exam-code').focus();
-          return;
-        }
-        const templateKey = cloneObj(DEFAULT_ANSWER_KEYS['101']);
-        templateKey.name = rawName;
-        answerKeys[rawCode] = templateKey;
+        answerKeys[nextCode] = cloneObj(DEFAULT_ANSWER_KEYS['101']);
         safeSetStorage(STORAGE_KEYS.ANSWER_KEYS, answerKeys);
-        closeAddExamModal();
         renderConfigAnswerKeys();
         populateGradeAndClassSelectors();
-        document.getElementById('cfg-select-made').value = rawCode;
-        document.getElementById('grade-select-made').value = rawCode;
+        document.getElementById('cfg-select-made').value = nextCode;
         renderConfigAnswerKeys();
-        renderCanvasOverlay();
-        renderGradingPanels();
-        showToast('Đã tạo ' + formatExamLabel(rawCode) + '!', 'success');
-      }
-
-      document.getElementById('btn-add-made').addEventListener('click', openAddExamModal);
-      document.getElementById('btn-close-add-exam').addEventListener('click', closeAddExamModal);
-      document.getElementById('btn-cancel-add-exam').addEventListener('click', closeAddExamModal);
-      document.getElementById('btn-submit-add-exam').addEventListener('click', submitNewExam);
-      document.getElementById('new-exam-code').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); submitNewExam(); }
-      });
-      document.getElementById('new-exam-name').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); submitNewExam(); }
+        showToast('Đã thêm Mã đề ' + nextCode, 'success');
       });
 
       document.getElementById('btn-del-made').addEventListener('click', function () {
@@ -3851,9 +3655,7 @@
 
       document.getElementById('btn-save-keys').addEventListener('click', function () {
         const code = document.getElementById('cfg-select-made').value;
-        if (!answerKeys[code]) answerKeys[code] = { name: '', p1: {}, p2: {} };
-        const nameInp = document.getElementById('cfg-exam-name');
-        if (nameInp) answerKeys[code].name = nameInp.value.trim();
+        if (!answerKeys[code]) answerKeys[code] = { p1: {}, p2: {} };
         document.querySelectorAll('.cfg-p1-sel').forEach(function (s) {
           answerKeys[code].p1[s.dataset.p1q] = s.value;
         });
@@ -3862,12 +3664,9 @@
           answerKeys[code].p2[s.dataset.p2q][s.dataset.p2s] = s.value;
         });
         safeSetStorage(STORAGE_KEYS.ANSWER_KEYS, answerKeys);
-        renderConfigAnswerKeys();
-        populateGradeAndClassSelectors();
         renderCanvasOverlay();
         renderGradingPanels();
-        renderResultsTab();
-        showToast('Đã lưu đáp án ' + formatExamLabel(code) + '!', 'success');
+        showToast('Đã lưu đáp án Mã đề ' + code + '!', 'success');
       });
 
       document.getElementById('btn-export-shared-json').addEventListener('click', exportSharedJsonFile);
@@ -4048,6 +3847,7 @@
         if (typeof fn === 'function') fn();
       });
 
+      // Automatically re-sync whenever Android APK returns to foreground
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') {
           fetchSharedDataFromServer(false);
@@ -4062,8 +3862,6 @@
        ===================================================================== */
     function initApp() {
       loadLocalState();
-      const sensSel = document.getElementById('omr-sensitivity-select');
-      if (sensSel) sensSel.value = omrSensitivity;
       renderLoginAccounts();
       updateSyncStatusLabels();
       bindEvents();
